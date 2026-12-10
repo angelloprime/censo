@@ -3,28 +3,29 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#164c40">
+  <meta name="theme-color" content="#072146">
   <title>Campaña TC</title>
   <style>
     :root {
       color-scheme: light;
       font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
-      color: #192f28;
-      background: #f4f6f4;
-      --forest: #185440;
-      --muted: #56685f;
-      --line: #dbe3dd;
-      --focus: #237a62;
-      --gutter: clamp(16px, 4.5vw, 64px);
+      color: #102e50;
+      background: #fff;
+      --navy: #072146;
+      --blue: #1464a5;
+      --muted: #486681;
+      --line: #c9ddec;
+      --pale: #edf6fd;
     }
     *, *::before, *::after { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; }
+    body {
+      margin: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column;
+    }
     button, textarea { font: inherit; }
     button { cursor: pointer; }
-    button:focus-visible, [tabindex]:focus-visible, textarea:focus-visible {
-      outline: 3px solid var(--focus);
-      outline-offset: 3px;
-    }
+    button:disabled { cursor: default; }
+    :focus-visible { outline: 3px solid #1874bb; outline-offset: 2px; }
+    .topbar :focus-visible { outline-color: #88d3ff; }
     [hidden] { display: none !important; }
     .visually-hidden {
       position: absolute; width: 1px; height: 1px; overflow: hidden;
@@ -35,210 +36,122 @@
       width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor;
       stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
     }
-    .shell { width: min(1184px, calc(100% - 2 * var(--gutter))); margin-inline: auto; }
-    .topbar { background: #fff; border-bottom: 1px solid var(--line); }
+    .topbar { flex: none; background: var(--navy); color: #fff; }
     .topbar-inner {
       display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-      gap: 20px; min-height: 78px; padding-block: 12px;
+      gap: 16px; width: 100%; min-height: 62px; padding: 8px clamp(10px, 1.1vw, 18px);
     }
-    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand { display: flex; gap: 9px; align-items: center; white-space: nowrap; }
     .brand-mark {
-      width: 40px; height: 40px; display: grid; place-items: center;
-      border-radius: 12px; background: #183f34; color: #e1f5be;
+      width: 35px; height: 35px; display: grid; place-items: center;
+      background: #134780; color: #a4ddff; border-radius: 8px;
     }
-    .brand-mark .icon { width: 25px; height: 25px; }
-    .brand h1 { margin: 0; font-size: 21px; letter-spacing: -.045em; line-height: 1.1; }
+    .brand-mark .icon { width: 23px; height: 23px; }
+    .brand h1 { margin: 0; font-size: 21px; line-height: 1.2; letter-spacing: -.035em; }
     .tabs {
-      display: flex; align-items: stretch; gap: 3px; padding: 4px;
-      border: 1px solid #e0e6e1; background: #f2f5f2; border-radius: 13px;
+      display: flex; gap: 2px; padding: 3px;
+      border: 1px solid #3b5e87; border-radius: 9px; background: #0c3059;
     }
     .tab, .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      font-size: 14px; font-weight: 650; line-height: 1.2; border-radius: 9px;
+      display: inline-flex; gap: 7px; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 650; line-height: 1.2; border-radius: 6px;
+      border: 1px solid transparent;
     }
-    .tab {
-      min-height: 36px; padding: 7px 17px; background: transparent;
-      border: 1px solid transparent; color: #506157;
-    }
-    .tab:hover { background: #e7eee8; }
-    .tab[aria-selected="true"] {
-      background: #dcebdc; color: #154b38; border-color: #b1c9b3;
-      box-shadow: inset 0 1px 2px #2143330c;
-    }
+    .tab { padding: 7px 16px; min-height: 34px; color: #d8eaff; background: transparent; }
+    .tab:hover { background: #194774; }
+    .tab[aria-selected="true"] { background: #e4f4ff; color: #073763; border-color: #a3d8fa; }
     .tab .icon { width: 17px; height: 17px; }
-    .btn { min-height: 42px; padding: 10px 17px; border: 1px solid transparent; }
-    .btn-primary { color: #fff; background: var(--forest); }
-    .btn-primary:hover { background: #103f31; }
-    .btn-primary:disabled { cursor: default; background: #dfe6e1; color: #5b6a60; }
-    .btn-secondary { background: #fff; border-color: #cbd7ce; color: #305342; }
-    .btn-secondary:hover { background: #f1f6f1; }
-    #open-import { justify-self: end; }
-
-    main { padding-block: clamp(26px, 4.2vw, 58px) 40px; }
-    .overview {
-      position: relative; isolation: isolate; overflow: hidden; display: flex;
-      align-items: center; min-height: 156px; padding: 28px clamp(23px, 3.6vw, 48px);
-      background: linear-gradient(106deg, #103d32 10%, #17513f 60%, #2c6651 100%);
-      color: white; border-radius: 20px;
-    }
-    .overview-copy { position: relative; z-index: 2; }
-    .overview h2 {
-      margin: 0 0 15px; font-size: clamp(34px, 3.4vw, 47px);
-      font-weight: 650; line-height: 1.05; letter-spacing: -.052em;
-    }
-    .counts { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; color: #e0eee1; }
-    .metric { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; }
-    .metric + .metric { border-left: 1px solid #77998b; padding-left: 14px; }
-    .metric .icon { width: 16px; height: 16px; color: #bde3a3; }
-    .metric span { font-variant-numeric: tabular-nums; }
-    .hero-art {
-      position: absolute; inset: 0 0 0 auto; width: min(43%, 450px);
-      overflow: hidden; pointer-events: none;
-      background-image: radial-gradient(#b6d4b55c .75px, transparent .9px);
-      background-size: 13px 13px;
-      mask-image: linear-gradient(to right, transparent, #000 25%);
-    }
-    .payment-card {
-      position: absolute; border: 1px solid #c1e6bd7d; border-radius: 17px;
-      width: 208px; height: 127px; transform: rotate(-15deg);
-    }
-    .card-back {
-      top: -43px; right: 135px; background: linear-gradient(135deg, #608b704d, #245743);
-    }
-    .card-back::before {
-      content: ""; position: absolute; inset: 24px 0 auto; height: 19px;
-      border-block: 1px solid #aacaa26b; background: #b6dbad1f;
-    }
-    .card-face {
-      right: 61px; top: 48px; background: linear-gradient(120deg, #356f54, #588462);
-      box-shadow: 0 10px 24px #0e38263d;
-    }
-    .card-face::before {
-      content: ""; position: absolute; left: 20px; top: 22px; width: 33px; height: 25px;
-      border: 1px solid #d2dfabbd; border-radius: 6px;
-      background: linear-gradient(90deg, transparent 28%, #cadea9a1 29% 32%, transparent 33% 69%, #cadea9a1 70% 73%, transparent 74%),
-                  linear-gradient(0deg, transparent 46%, #cadea9a1 47% 51%, transparent 52%), #a3b48844;
-    }
-    .card-face::after {
-      content: ""; position: absolute; left: 20px; bottom: 24px; width: 74px; height: 4px;
-      border-radius: 4px; background: #c8dab5aa; box-shadow: 0 9px 0 -1px #c8dab56b;
-    }
-    .card-rings, .card-rings::after {
-      position: absolute; width: 24px; height: 24px; border-radius: 50%;
-      border: 1px solid #e0e9c299;
-    }
-    .card-rings { right: 30px; bottom: 18px; }
-    .card-rings::after { content: ""; top: -1px; left: 13px; }
-
-    .data-card {
-      margin-top: 24px; background: white; border: 1px solid var(--line);
-      border-radius: 18px; overflow: hidden; box-shadow: 0 3px 12px #203c2f06;
-    }
-    .data-heading { display: flex; align-items: center; gap: 11px; padding: 18px 24px; border-bottom: 1px solid var(--line); }
-    .data-icon, .dialog-icon {
-      display: inline-grid; place-items: center; flex: none; color: var(--forest);
-      background: #e9f2e8; border-radius: 10px; width: 35px; height: 35px;
-    }
-    .data-heading h3 { margin: 0; font-size: 18px; font-weight: 650; letter-spacing: -.035em; }
-    .empty {
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      min-height: 338px; padding: 38px 20px 43px; text-align: center;
-    }
-    .sheet-art {
-      position: relative; display: grid; place-items: center; width: 128px; height: 85px;
-      margin-bottom: 17px;
-      background: radial-gradient(ellipse, #e1efde 0, #f3f8f0 51%, transparent 73%);
-    }
-    .mini-sheet {
-      width: 74px; height: 56px; border: 1px solid #8cae95; border-radius: 6px;
-      transform: rotate(-7deg); box-shadow: -5px 4px 0 #e2ebde, -6px 5px 0 #b8cbb8;
-      background: linear-gradient(#9bbd9b 0 9px, transparent 9px),
-                  repeating-linear-gradient(to right, transparent 0 23px, #cbdbca 23px 24px),
-                  repeating-linear-gradient(to bottom, #fff 0 9px, #d9e4d8 9px 10px, #eff5ed 10px 18px, #d9e4d8 18px 19px);
-    }
-    .sheet-import {
-      position: absolute; right: 13px; bottom: 5px; display: grid; place-items: center;
-      width: 29px; height: 29px; border-radius: 9px; background: #275943;
-      color: #e4f2d5; border: 2px solid #fff; transform: rotate(5deg);
-    }
-    .sheet-import .icon { width: 16px; height: 16px; }
-    .empty h4 { margin: 0; font-size: 22px; line-height: 1.25; letter-spacing: -.04em; }
-    .empty p { max-width: 39ch; margin: 8px 0 19px; color: var(--muted); line-height: 1.55; font-size: 14px; }
-    .table-scroll { max-height: 66vh; overflow: auto; overscroll-behavior: contain; }
-    .table-scroll:focus-visible { outline-offset: -3px; }
+    .actions { display: flex; align-items: center; gap: 8px; justify-self: end; }
+    .btn { min-height: 39px; padding: 8px 14px; }
+    .btn-primary { color: white; background: var(--blue); }
+    .btn-primary:hover { background: #004481; }
+    .btn-secondary { color: #074c85; background: white; border-color: #aac9e1; }
+    .btn-secondary:hover { background: var(--pale); }
+    .btn-primary:disabled { background: #dce7f0; color: #536b80; }
+    .btn-import { background: #67c5ff; color: #062447; }
+    .btn-import:hover { background: #92d5ff; }
+    .btn-copy { min-width: 96px; background: transparent; color: #fff; border-color: #86accf; }
+    .btn-copy:hover { background: #194572; }
+    .btn-copy:disabled { color: #acc2d7; background: transparent; border-color: #4a6582; }
+    .workspace, .data-view { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+    .data-view:focus-visible, .table-scroll:focus-visible { outline-offset: -3px; }
+    .table-scroll { flex: 1; min-width: 0; min-height: 0; overflow: auto; }
     table { width: max-content; min-width: 100%; border-spacing: 0; font-size: 14px; }
     th, td {
-      min-width: 7.5rem; max-width: 32rem; text-align: start; vertical-align: top;
-      padding: 12px 19px; line-height: 1.5; box-shadow: inset 0 -1px 0 #dce6dd;
+      min-width: 7rem; max-width: 32rem; text-align: start; vertical-align: top;
+      padding: 10px 15px; line-height: 1.45; border-bottom: 1px solid #d7e5f0;
       white-space: pre-wrap; overflow-wrap: anywhere;
     }
-    th { position: sticky; top: 0; z-index: 1; background: #e2eee2; color: #214d3b; font-weight: 700; }
-    th + th, td + td { border-inline-start: 1px solid #e0e8e1; }
-    tbody tr:nth-child(odd) { background: #fff; }
-    tbody tr:nth-child(even) { background: #eff5ef; }
-    tbody tr:hover { background: #e5eee4; }
-    .note { margin: 0; padding: 14px 24px; font-size: 14px; line-height: 1.5; color: var(--muted); }
-    .storage-note { background: #fff6d9; color: #6b4d16; }
-
+    th { position: sticky; top: 0; z-index: 1; background: #deedf9; color: #083d68; border-bottom-color: #aac9e0; }
+    th + th, td + td { border-inline-start: 1px solid #d7e5f0; }
+    tbody tr:nth-child(odd) { background: white; }
+    tbody tr:nth-child(even) { background: #eef6fd; }
+    tbody tr:hover { background: #e0f0fd; }
+    .empty {
+      flex: 1; display: grid; align-content: center; justify-items: center;
+      padding: 16px; gap: 13px; text-align: center; overflow: auto;
+    }
+    .empty-icon, .dialog-icon {
+      display: grid; place-items: center; flex: none; background: #e5f3ff; color: #1464a5;
+      border-radius: 10px;
+    }
+    .empty-icon { width: 54px; height: 54px; }
+    .empty-icon .icon { width: 27px; height: 27px; }
+    .empty h2 { margin: 0; font-size: 20px; letter-spacing: -.035em; }
+    .note { margin: 0; padding: 10px 15px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+    .storage-note { color: #713f12; background: #fff6df; }
     dialog {
-      width: min(560px, calc(100% - 28px)); max-height: 90vh; max-height: 90dvh;
-      overflow: auto; margin: auto; padding: 0; border: 1px solid #ccd8cf;
-      border-radius: 18px; color: #192f28; background: #fff; box-shadow: 0 24px 96px #10291f47;
+      width: min(540px, calc(100% - 24px)); max-height: 90vh; max-height: 90dvh;
+      overflow: auto; padding: 0; border: 1px solid #bdcfdf; border-radius: 14px;
+      color: #102e50; background: white; box-shadow: 0 18px 70px #061f4433;
     }
-    dialog::backdrop { background: #10281f85; }
-    .dialog-head { display: flex; align-items: center; gap: 12px; padding: 23px 25px 0; }
-    .dialog-icon { width: 41px; height: 41px; }
-    .dialog-head h2 { margin: 0; font-size: 21px; letter-spacing: -.04em; }
+    dialog::backdrop { background: #061b38a6; }
+    .dialog-head { display: flex; align-items: center; gap: 11px; padding: 19px 22px 0; }
+    .dialog-icon { width: 37px; height: 37px; }
+    .dialog-head h2 { margin: 0; font-size: 20px; letter-spacing: -.035em; }
     .close {
-      display: grid; place-items: center; margin-inline-start: auto; padding: 0; width: 38px; height: 38px;
-      color: #5b6b60; border: 0; border-radius: 9px; background: transparent;
+      display: grid; place-items: center; margin-inline-start: auto; width: 37px; height: 37px;
+      padding: 0; border: 0; border-radius: 7px; background: transparent; color: #486681;
     }
-    .close:hover { background: #eff3ee; }
-    .dialog-body { padding: 21px 25px 22px; }
+    .close:hover { background: var(--pale); }
+    .dialog-body { padding: 18px 22px 20px; }
     .dialog-body label { display: block; margin: 0 0 6px; font-size: 14px; font-weight: 650; }
-    .hint { margin: 0 0 13px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+    .hint { margin: 0 0 12px; font-size: 14px; line-height: 1.5; color: var(--muted); }
     textarea {
-      display: block; width: 100%; min-height: 145px; height: clamp(145px, 24vh, 220px);
-      padding: 13px; resize: vertical; border: 1px solid #aebfb2; border-radius: 9px;
-      line-height: 1.6; font-family: ui-monospace, Consolas, monospace; font-size: 14px;
-      color: #1e3227; background: #fcfdfb;
+      display: block; width: 100%; min-height: 100px; height: clamp(125px, 24vh, 220px);
+      padding: 12px; resize: vertical; border: 1px solid #91aec5; border-radius: 7px;
+      line-height: 1.55; font-family: ui-monospace, Consolas, monospace; font-size: 14px;
+      color: #123655; background: #fbfdff;
     }
-    textarea::placeholder { color: #718075; opacity: 1; }
-    textarea[aria-invalid="true"] { border-color: #b54438; }
-    .replace-note, .error { margin: 12px 0 0; font-size: 13px; line-height: 1.5; }
-    .replace-note { color: #73541e; }
-    .error { color: #a33027; }
+    textarea::placeholder { color: #667d91; opacity: 1; }
+    textarea[aria-invalid="true"] { border-color: #ab3229; }
+    .replace-note, .error { margin: 10px 0 0; font-size: 13px; line-height: 1.5; }
+    .replace-note { color: #735018; }
+    .error { color: #a32d25; }
     .dialog-actions {
-      display: flex; justify-content: end; gap: 9px; padding: 15px 25px;
-      border-top: 1px solid var(--line); background: #f6f8f5;
+      display: flex; justify-content: flex-end; gap: 8px; padding: 13px 22px;
+      border-top: 1px solid var(--line); background: #f4f8fc;
     }
-    @media (max-width: 720px) {
-      .topbar-inner { grid-template-columns: 1fr auto; gap: 12px; padding-block: 13px; }
+    @media (max-width: 740px) {
+      .topbar-inner { grid-template-columns: 1fr auto; gap: 8px; padding-block: 8px; }
       .tabs { grid-row: 2; grid-column: 1 / -1; }
-      .tab { flex: 1; min-height: 38px; padding-inline: 9px; }
-      #open-import { grid-row: 1; grid-column: 2; }
-      .overview { min-height: 137px; }
-      .hero-art { width: 39%; }
-      .card-back { right: 42px; }
-      .card-face { right: -51px; }
-      .data-card { margin-top: 17px; }
-      .data-heading { padding: 15px 18px; }
-      .empty { min-height: 302px; }
-      th, td { padding: 10px 14px; }
+      .tab { flex: 1; min-height: 36px; padding-inline: 8px; }
+      .actions { grid-row: 1; grid-column: 2; }
+      th, td { padding: 9px 12px; }
       textarea { font-size: 16px; }
     }
-    @media (max-width: 400px) {
-      .brand h1 { font-size: 19px; }
-      .brand { gap: 8px; }
-      .brand-mark { width: 35px; height: 35px; }
-      .hero-art { width: 28%; }
-      .metric { font-size: 13px; }
-      .counts { gap: 9px; }
-      .metric + .metric { padding-left: 9px; }
-      .dialog-head { padding: 18px 16px 0; }
-      .dialog-body { padding: 18px 16px; }
-      .dialog-actions { padding: 13px 16px; }
+    @media (max-width: 420px) {
+      .topbar-inner { padding-inline: 8px; column-gap: 5px; }
+      .brand { gap: 6px; } .brand h1 { font-size: 17px; }
+      .brand-mark { width: 29px; height: 29px; }
+      .brand-mark .icon { width: 20px; height: 20px; }
+      .actions { gap: 5px; } .actions .btn { padding-inline: 8px; gap: 5px; }
+      .actions .icon { width: 16px; height: 16px; } .btn-copy { min-width: 79px; }
+      .dialog-head { padding: 16px 16px 0; } .dialog-body { padding: 16px; }
+      .dialog-actions { padding: 12px 16px; }
     }
+    @media (max-width: 325px) { .brand-mark { display: none; } }
+    @media (max-height: 360px) { .empty-icon { display: none; } }
   </style>
 </head>
 <body>
@@ -246,16 +159,15 @@
     <symbol id="i-brand" viewBox="0 0 24 24"><path d="m3.5 8.5 1.4-4.1a1.6 1.6 0 0 1 2-1l12.5 4.1"/><rect x="2.7" y="8" width="18.8" height="12.4" rx="2.6"/><path d="M3 12h18M6.5 16.6h4"/></symbol>
     <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.4"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.4"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.4"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.4"/></symbol>
     <symbol id="i-credit" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M3 10h18M6.5 15h4"/></symbol>
-    <symbol id="i-car" viewBox="0 0 24 24"><path d="m5 10 1.8-4.3A2 2 0 0 1 8.7 4.5h6.6a2 2 0 0 1 1.9 1.2L19 10l1.5 1.8V17a1 1 0 0 1-1 1h-1v1.5h-2V18h-9v1.5h-2V18h-1a1 1 0 0 1-1-1v-5.2L5 10Zm0 0h14M7 14h2m6 0h2"/></symbol>
+    <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 3.5h14v17l-2.3-1.6-2.4 1.6-2.3-1.6-2.3 1.6-2.4-1.6L5 20.5zM8.5 8h7M8.5 12h7M8.5 16h3"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12.5" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol>
     <symbol id="i-import" viewBox="0 0 24 24"><path d="M12 3v12m-4.5-4.5L12 15l4.5-4.5M4 15v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4"/></symbol>
     <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14.5h18M9.5 9v11"/></symbol>
-    <symbol id="i-rows" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M4 9.3h16M4 14.7h16"/></symbol>
-    <symbol id="i-cols" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m6-16v16"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   </svg>
 
   <header class="topbar">
-    <div class="shell topbar-inner">
+    <div class="topbar-inner">
       <div class="brand">
         <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-brand"/></svg></span>
         <h1>Campaña TC</h1>
@@ -265,51 +177,31 @@
           <svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>Macro</button>
         <button type="button" class="tab" role="tab" id="credito" aria-selected="false" aria-controls="panel" tabindex="-1">
           <svg class="icon" aria-hidden="true"><use href="#i-credit"/></svg>Crédito</button>
-        <button type="button" class="tab" role="tab" id="carro" aria-selected="false" aria-controls="panel" tabindex="-1">
-          <svg class="icon" aria-hidden="true"><use href="#i-car"/></svg>Carro</button>
+        <button type="button" class="tab" role="tab" id="cargo" aria-selected="false" aria-controls="panel" tabindex="-1">
+          <svg class="icon" aria-hidden="true"><use href="#i-receipt"/></svg>Cargo</button>
       </div>
-      <button type="button" id="open-import" class="btn btn-primary" aria-haspopup="dialog">
-        <svg class="icon" aria-hidden="true"><use href="#i-import"/></svg>Importar</button>
+      <div class="actions" role="group" aria-label="Acciones de la tabla">
+        <button type="button" id="copy-records" class="btn btn-copy" title="Copiar registros sin encabezado" disabled>
+          <svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span id="copy-label">Copiar</span></button>
+        <button type="button" id="open-import" class="btn btn-import" aria-haspopup="dialog">
+          <svg class="icon" aria-hidden="true"><use href="#i-import"/></svg>Importar</button>
+      </div>
     </div>
   </header>
 
-  <main class="shell">
-    <section id="panel" role="tabpanel" aria-labelledby="macro" tabindex="0">
-      <div class="overview">
-        <div class="overview-copy">
-          <h2 id="section-name">Macro</h2>
-          <div class="counts">
-            <span class="metric"><svg class="icon" aria-hidden="true"><use href="#i-rows"/></svg><span id="row-count">0 registros</span></span>
-            <span class="metric"><svg class="icon" aria-hidden="true"><use href="#i-cols"/></svg><span id="col-count">0 columnas</span></span>
-          </div>
-        </div>
-        <div class="hero-art" aria-hidden="true">
-          <span class="payment-card card-back"></span>
-          <span class="payment-card card-face"><span class="card-rings"></span></span>
-        </div>
+  <main class="workspace">
+    <section id="panel" class="data-view" role="tabpanel" aria-labelledby="macro" tabindex="0">
+      <p id="storage-note" class="note storage-note" role="status" hidden>La tabla está disponible en esta pestaña, pero el navegador no pudo guardarla para la próxima recarga.</p>
+      <div class="empty" id="empty-state">
+        <span class="empty-icon" aria-hidden="true"><svg class="icon"><use href="#i-table"/></svg></span>
+        <h2>Aún no hay datos</h2>
+        <button type="button" id="empty-import" class="btn btn-secondary" aria-haspopup="dialog">
+          <svg class="icon" aria-hidden="true"><use href="#i-import"/></svg>Importar datos</button>
       </div>
-
-      <section class="data-card" aria-labelledby="table-title">
-        <header class="data-heading">
-          <span class="data-icon"><svg class="icon" aria-hidden="true"><use href="#i-table"/></svg></span>
-          <h3 id="table-title">Tabla de datos</h3>
-        </header>
-        <p id="storage-note" class="note storage-note" role="status" hidden>La tabla está disponible en esta pestaña, pero el navegador no pudo guardarla para la próxima recarga.</p>
-        <div class="empty" id="empty-state">
-          <div class="sheet-art" aria-hidden="true">
-            <span class="mini-sheet"></span>
-            <span class="sheet-import"><svg class="icon"><use href="#i-import"/></svg></span>
-          </div>
-          <h4>Aún no hay datos</h4>
-          <p>Importa tu texto separado por comas para ver los registros de esta sección.</p>
-          <button type="button" id="empty-import" class="btn btn-secondary" aria-haspopup="dialog">
-            <svg class="icon" aria-hidden="true"><use href="#i-import"/></svg>Importar datos</button>
-        </div>
-        <div id="table-scroll" class="table-scroll" role="region" aria-label="Datos importados" tabindex="0" hidden>
-          <table aria-labelledby="table-title section-name"><thead></thead><tbody></tbody></table>
-        </div>
+      <div id="table-scroll" class="table-scroll" role="region" aria-label="Datos importados" tabindex="0" hidden>
+        <table aria-label="Registros de la sección activa"><thead></thead><tbody></tbody></table>
         <p id="headers-only" class="note" hidden>El texto importado contiene solo los encabezados.</p>
-      </section>
+      </div>
     </section>
     <span id="announcement" class="visually-hidden" role="status"></span>
   </main>
@@ -336,6 +228,21 @@
         <button type="submit" class="btn btn-primary" id="submit-import" disabled>
           <svg class="icon" aria-hidden="true"><use href="#i-import"/></svg>Importar</button>
       </div>
+    </form>
+  </dialog>
+
+  <dialog id="copy-dialog" aria-labelledby="copy-title">
+    <div class="dialog-head">
+      <span class="dialog-icon"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></span>
+      <h2 id="copy-title">Copiar registros</h2>
+    </div>
+    <div class="dialog-body">
+      <label for="copy-output">Registros sin encabezado</label>
+      <p id="copy-hint" class="hint">Copia el texto seleccionado con Ctrl+C, ⌘C o la opción Copiar de tu dispositivo.</p>
+      <textarea id="copy-output" aria-describedby="copy-hint" readonly spellcheck="false"></textarea>
+    </div>
+    <form method="dialog" class="dialog-actions">
+      <button class="btn btn-secondary" type="submit">Cerrar</button>
     </form>
   </dialog>
 
@@ -402,23 +309,44 @@
       return { headers, rows: records };
     }
 
+    function recordsToCsv(model) {
+      const width = model.headers.length;
+      return model.rows.map(row => {
+        const fields = [];
+        for (let col = 0; col < width; col++) {
+          const value = row[col] ?? "";
+          const quote = /[",\r\n]|^\s|\s$/.test(value) || (width === 1 && value === "");
+          fields.push(quote ? '"' + value.replace(/"/g, '""') + '"' : value);
+        }
+        return fields.join(",");
+      }).join("\r\n");
+    }
+
     const byId = id => document.getElementById(id);
     const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
     const dialog = byId("import-dialog");
     const input = byId("csv-input");
     const submit = byId("submit-import");
     const error = byId("import-error");
+    const copyButton = byId("copy-records");
+    const copyLabel = byId("copy-label");
+    const copyDialog = byId("copy-dialog");
+    const copyOutput = byId("copy-output");
     const scroller = byId("table-scroll");
     const head = scroller.querySelector("thead");
     const body = scroller.querySelector("tbody");
     const tables = new Map();
     const memoryOnly = new Set();
-    const numberFormat = new Intl.NumberFormat("es-PE");
     let active = tabs[0];
     let returnFocus = byId("open-import");
     let renderFrame = 0;
+    let feedbackTimer = 0;
 
-    function storageKey(id) { return "tc-guion-ultimate:" + location.pathname + ":" + id; }
+    function storageKey(id) {
+      // Mantiene los datos que ya se importaron en la tercera pestaña.
+      const slot = id === "cargo" ? "carro" : id;
+      return "tc-guion-ultimate:" + location.pathname + ":" + slot;
+    }
 
     function getTable(id) {
       if (!tables.has(id)) {
@@ -432,8 +360,9 @@
       return tables.get(id);
     }
 
-    function countLabel(value, singular, plural) {
-      return numberFormat.format(value) + " " + (value === 1 ? singular : plural);
+    function resetCopyLabel() {
+      clearTimeout(feedbackTimer);
+      copyLabel.textContent = "Copiar";
     }
 
     function renderTable(model) {
@@ -444,8 +373,8 @@
       byId("empty-state").hidden = Boolean(model);
       byId("headers-only").hidden = !model || model.rows.length > 0;
       byId("storage-note").hidden = !memoryOnly.has(active.id);
-      byId("row-count").textContent = countLabel(model?.rows.length ?? 0, "registro", "registros");
-      byId("col-count").textContent = countLabel(model?.headers.length ?? 0, "columna", "columnas");
+      copyButton.disabled = !model?.rows.length;
+      resetCopyLabel();
       if (!model) return;
 
       scroller.scrollTop = scroller.scrollLeft = 0;
@@ -483,7 +412,6 @@
         item.setAttribute("aria-selected", String(item === active));
         item.tabIndex = item === active ? 0 : -1;
       }
-      byId("section-name").textContent = tab.textContent.trim();
       byId("panel").setAttribute("aria-labelledby", tab.id);
       byId("announcement").textContent = "";
       renderTable(getTable(tab.id));
@@ -511,6 +439,35 @@
       input.removeAttribute("aria-invalid");
     }
 
+    async function copyRecords() {
+      const section = active;
+      const model = getTable(section.id);
+      if (!model?.rows.length) return;
+      const text = recordsToCsv(model);
+      let copied = false;
+      if (navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+          copied = true;
+        } catch { /* Se puede copiar desde la selección si el navegador restringe el portapapeles. */ }
+      }
+      if (active !== section || getTable(section.id) !== model) return;
+      if (!copied) {
+        if (dialog.open || copyDialog.open) return;
+        copyOutput.value = text;
+        copyDialog.showModal();
+        copyOutput.focus();
+        copyOutput.select();
+        try { copied = document.execCommand("copy"); } catch { /* El texto queda seleccionado. */ }
+        if (!copied) return;
+        copyDialog.close();
+      }
+      resetCopyLabel();
+      copyLabel.textContent = "Copiado";
+      byId("announcement").textContent = "Registros copiados.";
+      feedbackTimer = setTimeout(resetCopyLabel, 2000);
+    }
+
     function openImport(event) {
       returnFocus = event.currentTarget;
       clearError();
@@ -524,6 +481,11 @@
       input.focus();
     }
 
+    copyButton.addEventListener("click", copyRecords);
+    copyDialog.addEventListener("close", () => {
+      copyOutput.value = "";
+      if (!copyButton.disabled) copyButton.focus({ preventScroll: true });
+    });
     byId("open-import").addEventListener("click", openImport);
     byId("empty-import").addEventListener("click", openImport);
     byId("close-dialog").addEventListener("click", () => dialog.close());
@@ -559,7 +521,7 @@
       }
       renderTable(model);
       dialog.close();
-      byId("announcement").textContent = "Tabla de " + active.textContent.trim() + " importada. " + byId("row-count").textContent + ".";
+      byId("announcement").textContent = "Tabla de " + active.textContent.trim() + " importada.";
     });
 
     activate(tabs[0]);
