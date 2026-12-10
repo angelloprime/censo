@@ -16,6 +16,7 @@
       --muted: #486681;
       --line: #c9ddec;
       --pale: #edf6fd;
+      --page-gap: 12px;
     }
     *, *::before, *::after { box-sizing: border-box; }
     body {
@@ -39,7 +40,7 @@
     .topbar { flex: none; background: var(--navy); color: #fff; }
     .topbar-inner {
       display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-      gap: 16px; width: 100%; min-height: 62px; padding: 8px clamp(10px, 1.1vw, 18px);
+      gap: 16px; width: 100%; min-height: 62px; padding: 8px var(--page-gap);
     }
     .brand { display: flex; gap: 9px; align-items: center; white-space: nowrap; }
     .brand-mark {
@@ -74,6 +75,8 @@
     .btn-copy:hover { background: #194572; }
     .btn-copy:disabled { color: #acc2d7; background: transparent; border-color: #4a6582; }
     .workspace, .data-view { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+    .workspace { padding: var(--page-gap); background: #f3f7fb; }
+    .data-view { overflow: hidden; border: 1px solid var(--line); border-radius: 9px; background: white; }
     .data-view:focus-visible, .table-scroll:focus-visible { outline-offset: -3px; }
     .table-scroll { flex: 1; min-width: 0; min-height: 0; overflow: auto; }
     table { width: max-content; min-width: 100%; border-spacing: 0; font-size: 14px; }
@@ -133,6 +136,7 @@
       border-top: 1px solid var(--line); background: #f4f8fc;
     }
     @media (max-width: 740px) {
+      :root { --page-gap: 8px; }
       .topbar-inner { grid-template-columns: 1fr auto; gap: 8px; padding-block: 8px; }
       .tabs { grid-row: 2; grid-column: 1 / -1; }
       .tab { flex: 1; min-height: 36px; padding-inline: 8px; }
@@ -141,7 +145,7 @@
       textarea { font-size: 16px; }
     }
     @media (max-width: 420px) {
-      .topbar-inner { padding-inline: 8px; column-gap: 5px; }
+      .topbar-inner { column-gap: 5px; }
       .brand { gap: 6px; } .brand h1 { font-size: 17px; }
       .brand-mark { width: 29px; height: 29px; }
       .brand-mark .icon { width: 20px; height: 20px; }
@@ -181,7 +185,7 @@
           <svg class="icon" aria-hidden="true"><use href="#i-receipt"/></svg>Cargo</button>
       </div>
       <div class="actions" role="group" aria-label="Acciones de la tabla">
-        <button type="button" id="copy-records" class="btn btn-copy" title="Copiar registros sin encabezado" disabled>
+        <button type="button" id="copy-records" class="btn btn-copy" title="Copiar filas y columnas a Excel sin encabezado" disabled>
           <svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span id="copy-label">Copiar</span></button>
         <button type="button" id="open-import" class="btn btn-import" aria-haspopup="dialog">
           <svg class="icon" aria-hidden="true"><use href="#i-import"/></svg>Importar</button>
@@ -238,8 +242,8 @@
     </div>
     <div class="dialog-body">
       <label for="copy-output">Registros sin encabezado</label>
-      <p id="copy-hint" class="hint">Copia el texto seleccionado con Ctrl+C, ⌘C o la opción Copiar de tu dispositivo.</p>
-      <textarea id="copy-output" aria-describedby="copy-hint" readonly spellcheck="false"></textarea>
+      <p id="copy-hint" class="hint">Copia la selección con Ctrl+C, ⌘C o la opción Copiar de tu dispositivo. En Excel, selecciona la primera celda de destino y pega.</p>
+      <textarea id="copy-output" aria-describedby="copy-hint" readonly spellcheck="false" wrap="off"></textarea>
     </div>
     <form method="dialog" class="dialog-actions">
       <button class="btn btn-secondary" type="submit">Cerrar</button>
@@ -309,17 +313,31 @@
       return { headers, rows: records };
     }
 
-    function recordsToCsv(model) {
+    function spreadsheetClipboard(model) {
       const width = model.headers.length;
-      return model.rows.map(row => {
-        const fields = [];
+      const textRows = [], htmlRows = [];
+      // El formato de texto conserva códigos como 0007 en la tabla del portapapeles.
+      const cellTag = '<td x:str sdnum="0;0;@" style=\'mso-number-format:"\\@";white-space:pre-wrap\'>';
+      for (const row of model.rows) {
+        const fields = [], cells = [];
         for (let col = 0; col < width; col++) {
           const value = row[col] ?? "";
-          const quote = /[",\r\n]|^\s|\s$/.test(value) || (width === 1 && value === "");
+          const quote = /["\t\r\n]|^\s|\s$/.test(value) || (width === 1 && value === "");
           fields.push(quote ? '"' + value.replace(/"/g, '""') + '"' : value);
+          let content = value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+            .replace(/\r\n?|\n/g, '<br style="mso-data-placement:same-cell">');
+          if (/^ | $| {2,}|\t/.test(value)) {
+            content = '<pre style="display:inline;margin:0;font:inherit;white-space:pre-wrap">' + content + "</pre>";
+          }
+          cells.push(cellTag + content + "</td>");
         }
-        return fields.join(",");
-      }).join("\r\n");
+        textRows.push(fields.join("\t"));
+        htmlRows.push("<tr>" + cells.join("") + "</tr>");
+      }
+      return {
+        text: textRows.join("\r\n"),
+        html: '<table xmlns:x="urn:schemas-microsoft-com:office:excel"><tbody>' + htmlRows.join("") + "</tbody></table>"
+      };
     }
 
     const byId = id => document.getElementById(id);
@@ -341,6 +359,8 @@
     let returnFocus = byId("open-import");
     let renderFrame = 0;
     let feedbackTimer = 0;
+    let copyRequest = 0;
+    let manualClipboard = null;
 
     function storageKey(id) {
       // Mantiene los datos que ya se importaron en la tercera pestaña.
@@ -366,6 +386,7 @@
     }
 
     function renderTable(model) {
+      copyRequest++;
       cancelAnimationFrame(renderFrame);
       head.replaceChildren();
       body.replaceChildren();
@@ -440,26 +461,35 @@
     }
 
     async function copyRecords() {
-      const section = active;
-      const model = getTable(section.id);
+      const model = getTable(active.id);
       if (!model?.rows.length) return;
-      const text = recordsToCsv(model);
+      const request = ++copyRequest;
+      const data = spreadsheetClipboard(model);
+      const clipboard = navigator.clipboard;
       let copied = false;
-      if (navigator.clipboard?.writeText) {
+      if (clipboard?.write && typeof ClipboardItem === "function") {
         try {
-          await navigator.clipboard.writeText(text);
+          await clipboard.write([new ClipboardItem({
+            "text/html": new Blob([data.html], { type: "text/html" }),
+            "text/plain": new Blob([data.text], { type: "text/plain" })
+          })]);
           copied = true;
-        } catch { /* Se puede copiar desde la selección si el navegador restringe el portapapeles. */ }
+        } catch { /* Algunos navegadores solo admiten texto en el portapapeles. */ }
       }
-      if (active !== section || getTable(section.id) !== model) return;
+      if (request !== copyRequest) return;
       if (!copied) {
         if (dialog.open || copyDialog.open) return;
-        copyOutput.value = text;
+        manualClipboard = data;
+        copyOutput.value = data.text;
         copyDialog.showModal();
         copyOutput.focus();
         copyOutput.select();
         try { copied = document.execCommand("copy"); } catch { /* El texto queda seleccionado. */ }
-        if (!copied) return;
+        if (!copied && clipboard?.writeText) {
+          try { await clipboard.writeText(data.text); copied = true; }
+          catch { /* El texto tabulado queda seleccionado para copiar a mano. */ }
+        }
+        if (!copied || request !== copyRequest || !copyDialog.open) return;
         copyDialog.close();
       }
       resetCopyLabel();
@@ -482,7 +512,15 @@
     }
 
     copyButton.addEventListener("click", copyRecords);
+    copyOutput.addEventListener("copy", event => {
+      if (!manualClipboard || !event.clipboardData) return;
+      if (copyOutput.selectionStart !== 0 || copyOutput.selectionEnd !== copyOutput.value.length) return;
+      event.clipboardData.setData("text/plain", manualClipboard.text);
+      event.clipboardData.setData("text/html", manualClipboard.html);
+      event.preventDefault();
+    });
     copyDialog.addEventListener("close", () => {
+      manualClipboard = null;
       copyOutput.value = "";
       if (!copyButton.disabled) copyButton.focus({ preventScroll: true });
     });
