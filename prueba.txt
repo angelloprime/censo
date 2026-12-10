@@ -283,7 +283,15 @@
 
   <script>
     "use strict";
+
     const MAX_ROWS = 49;
+    const APOSTROPHE_COLUMNS = new Set(["nrodocumento", "telefonolaboral", "faxcel", "telefono"]);
+
+    function cleanImportedCell(raw, stripApostrophe) {
+      const value = stripApostrophe ? raw.replace(/^([ \t]*)'/, "$1") : raw;
+      const marker = value.trim();
+      return marker === "\\N" || marker.toLowerCase() === "null" ? "" : value;
+    }
 
     // Lee registros CSV completos, incluidos los saltos de línea dentro de comillas.
     function parseCsv(source) {
@@ -342,15 +350,24 @@
 
       const first = records.shift();
       const headers = Array.from({ length: width }, (_, i) => first[i]?.trim() ? first[i] : "Columna " + (i + 1));
-      sortBySurnames(headers, records);
+      const keys = headers.map(header => header.normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase().replace(/[\s./_-]+/g, ""));
+      const stripApostrophe = keys.map(key => APOSTROPHE_COLUMNS.has(key));
+
+      for (const record of records) {
+        for (let col = 0; col < record.length; col++) {
+          record[col] = cleanImportedCell(record[col], stripApostrophe[col]);
+        }
+      }
+
+      sortBySurnames(keys, records);
       return { headers, rows: records };
     }
 
-    function sortBySurnames(headers, rows) {
-      const names = headers.map(name => name.normalize("NFKC").toLowerCase().replace(/[\s._-]+/g, ""));
+    function sortBySurnames(keys, rows) {
       const columns = [
-        names.findIndex(name => /^(?:ap|ape|apellido)?paterno$/.test(name)),
-        names.findIndex(name => /^(?:ap|ape|apellido)?materno$/.test(name))
+        keys.findIndex(key => /^(?:ap|ape|apellido)?paterno$/.test(key)),
+        keys.findIndex(key => /^(?:ap|ape|apellido)?materno$/.test(key))
       ].filter(index => index >= 0);
       if (!columns.length || rows.length < 2) return;
 
