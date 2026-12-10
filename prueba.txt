@@ -310,7 +310,31 @@
 
       const first = records.shift();
       const headers = Array.from({ length: width }, (_, i) => first[i]?.trim() ? first[i] : "Columna " + (i + 1));
+      sortBySurnames(headers, records);
       return { headers, rows: records };
+    }
+
+    function sortBySurnames(headers, rows) {
+      const names = headers.map(name => name.normalize("NFKC").toLowerCase().replace(/[\s._-]+/g, ""));
+      const columns = [
+        names.findIndex(name => /^(?:ap|ape|apellido)?paterno$/.test(name)),
+        names.findIndex(name => /^(?:ap|ape|apellido)?materno$/.test(name))
+      ].filter(index => index >= 0);
+      if (!columns.length || rows.length < 2) return;
+
+      const collator = new Intl.Collator("es-PE", { sensitivity: "base" });
+      rows.sort((left, right) => {
+        for (const col of columns) {
+          const a = (left[col] ?? "").trim();
+          const b = (right[col] ?? "").trim();
+          if (a === b) continue;
+          if (!a) return 1;
+          if (!b) return -1;
+          const order = collator.compare(a, b);
+          if (order) return order;
+        }
+        return 0;
+      });
     }
 
     function spreadsheetClipboard(model) {
