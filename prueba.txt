@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#072146">
   <title>Campaña TC</title>
+
   <style>
     :root {
       color-scheme: light;
@@ -18,50 +19,99 @@
       --pale: #edf6fd;
       --page-gap: 12px;
     }
+
     *, *::before, *::after { box-sizing: border-box; }
+
     body {
-      margin: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column;
+      margin: 0;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
     }
+
     button, textarea { font: inherit; }
     button { cursor: pointer; }
     button:disabled { cursor: default; }
     :focus-visible { outline: 3px solid #1874bb; outline-offset: 2px; }
     .topbar :focus-visible { outline-color: #88d3ff; }
     [hidden] { display: none !important; }
+
     .visually-hidden {
-      position: absolute; width: 1px; height: 1px; overflow: hidden;
-      clip-path: inset(50%); white-space: nowrap;
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
+
     .symbols { position: absolute; width: 0; height: 0; overflow: hidden; }
+
     .icon {
-      width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor;
-      stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+      width: 19px;
+      height: 19px;
+      flex: none;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
+
     .topbar { flex: none; background: var(--navy); color: #fff; }
+
     .topbar-inner {
-      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-      gap: 16px; width: 100%; min-height: 62px; padding: 8px var(--page-gap);
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+      width: 100%;
+      min-height: 62px;
+      padding: 8px var(--page-gap);
     }
+
     .brand { display: flex; gap: 9px; align-items: center; white-space: nowrap; }
+
     .brand-mark {
-      width: 35px; height: 35px; display: grid; place-items: center;
-      background: #134780; color: #a4ddff; border-radius: 8px;
+      width: 35px;
+      height: 35px;
+      display: grid;
+      place-items: center;
+      background: #134780;
+      color: #a4ddff;
+      border-radius: 8px;
     }
+
     .brand-mark .icon { width: 23px; height: 23px; }
     .brand h1 { margin: 0; font-size: 21px; line-height: 1.2; letter-spacing: -.035em; }
+
     .tabs {
-      display: flex; gap: 2px; padding: 3px;
-      border: 1px solid #3b5e87; border-radius: 9px; background: #0c3059;
+      display: flex;
+      gap: 2px;
+      padding: 3px;
+      border: 1px solid #3b5e87;
+      border-radius: 9px;
+      background: #0c3059;
     }
+
     .tab, .btn {
-      display: inline-flex; gap: 7px; align-items: center; justify-content: center;
-      font-size: 14px; font-weight: 650; line-height: 1.2; border-radius: 6px;
+      display: inline-flex;
+      gap: 7px;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 650;
+      line-height: 1.2;
+      border-radius: 6px;
       border: 1px solid transparent;
     }
+
     .tab { padding: 7px 16px; min-height: 34px; color: #d8eaff; background: transparent; }
     .tab:hover { background: #194774; }
     .tab[aria-selected="true"] { background: #e4f4ff; color: #073763; border-color: #a3d8fa; }
     .tab .icon { width: 17px; height: 17px; }
+
     .actions { display: flex; align-items: center; gap: 8px; justify-self: end; }
     .btn { min-height: 39px; padding: 8px 14px; }
     .btn-primary { color: white; background: var(--blue); }
@@ -74,67 +124,188 @@
     .btn-copy { min-width: 96px; background: transparent; color: #fff; border-color: #86accf; }
     .btn-copy:hover { background: #194572; }
     .btn-copy:disabled { color: #acc2d7; background: transparent; border-color: #4a6582; }
-    .workspace, .data-view { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+
+    .workspace, .data-view {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
     .workspace { padding: var(--page-gap); background: #f3f7fb; }
     .data-view { overflow: hidden; border: 1px solid var(--line); border-radius: 9px; background: white; }
     .data-view:focus-visible, .table-scroll:focus-visible { outline-offset: -3px; }
     .table-scroll { flex: 1; min-width: 0; min-height: 0; overflow: auto; }
+
     table { width: max-content; min-width: 100%; border-spacing: 0; font-size: 14px; }
+
     th, td {
-      min-width: 7rem; max-width: 32rem; text-align: start; vertical-align: top;
-      padding: 10px 15px; line-height: 1.45; border-bottom: 1px solid #d7e5f0;
-      white-space: pre-wrap; overflow-wrap: anywhere;
+      min-width: 7rem;
+      max-width: 32rem;
+      text-align: start;
+      vertical-align: top;
+      padding: 10px 15px;
+      line-height: 1.45;
+      border-bottom: 1px solid #d7e5f0;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
     }
-    th { position: sticky; top: 0; z-index: 1; background: #deedf9; color: #083d68; border-bottom-color: #aac9e0; }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: #deedf9;
+      color: #083d68;
+      border-bottom-color: #aac9e0;
+    }
+
     th + th, td + td { border-inline-start: 1px solid #d7e5f0; }
     tbody tr:nth-child(odd) { background: white; }
     tbody tr:nth-child(even) { background: #eef6fd; }
     tbody tr:hover { background: #e0f0fd; }
+
     .empty {
-      flex: 1; display: grid; align-content: center; justify-items: center;
-      padding: 16px; gap: 13px; text-align: center; overflow: auto;
+      flex: 1;
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      padding: 16px;
+      gap: 13px;
+      text-align: center;
+      overflow: auto;
     }
+
     .empty-icon, .dialog-icon {
-      display: grid; place-items: center; flex: none; background: #e5f3ff; color: #1464a5;
+      display: grid;
+      place-items: center;
+      flex: none;
+      background: #e5f3ff;
+      color: #1464a5;
       border-radius: 10px;
     }
+
     .empty-icon { width: 54px; height: 54px; }
     .empty-icon .icon { width: 27px; height: 27px; }
     .empty h2 { margin: 0; font-size: 20px; letter-spacing: -.035em; }
     .note { margin: 0; padding: 10px 15px; font-size: 14px; line-height: 1.5; color: var(--muted); }
     .storage-note { color: #713f12; background: #fff6df; }
+
     dialog {
-      width: min(540px, calc(100% - 24px)); max-height: 90vh; max-height: 90dvh;
-      overflow: auto; padding: 0; border: 1px solid #bdcfdf; border-radius: 14px;
-      color: #102e50; background: white; box-shadow: 0 18px 70px #061f4433;
+      width: min(540px, calc(100% - 24px));
+      max-height: 90vh;
+      max-height: 90dvh;
+      overflow: auto;
+      padding: 0;
+      border: 1px solid #bdcfdf;
+      border-radius: 14px;
+      color: #102e50;
+      background: white;
+      box-shadow: 0 18px 70px #061f4433;
     }
+
     dialog::backdrop { background: #061b38a6; }
     .dialog-head { display: flex; align-items: center; gap: 11px; padding: 19px 22px 0; }
     .dialog-icon { width: 37px; height: 37px; }
     .dialog-head h2 { margin: 0; font-size: 20px; letter-spacing: -.035em; }
+
     .close {
-      display: grid; place-items: center; margin-inline-start: auto; width: 37px; height: 37px;
-      padding: 0; border: 0; border-radius: 7px; background: transparent; color: #486681;
+      display: grid;
+      place-items: center;
+      margin-inline-start: auto;
+      width: 37px;
+      height: 37px;
+      padding: 0;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: #486681;
     }
+
     .close:hover { background: var(--pale); }
     .dialog-body { padding: 18px 22px 20px; }
     .dialog-body label { display: block; margin: 0 0 6px; font-size: 14px; font-weight: 650; }
     .hint { margin: 0 0 12px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+
     textarea {
-      display: block; width: 100%; min-height: 100px; height: clamp(125px, 24vh, 220px);
-      padding: 12px; resize: vertical; border: 1px solid #91aec5; border-radius: 7px;
-      line-height: 1.55; font-family: ui-monospace, Consolas, monospace; font-size: 14px;
-      color: #123655; background: #fbfdff;
+      display: block;
+      width: 100%;
+      min-height: 100px;
+      height: clamp(125px, 24vh, 220px);
+      padding: 12px;
+      resize: vertical;
+      border: 1px solid #91aec5;
+      border-radius: 7px;
+      line-height: 1.55;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 14px;
+      color: #123655;
+      background: #fbfdff;
     }
+
     textarea::placeholder { color: #667d91; opacity: 1; }
     textarea[aria-invalid="true"] { border-color: #ab3229; }
     .replace-note, .error { margin: 10px 0 0; font-size: 13px; line-height: 1.5; }
     .replace-note { color: #735018; }
     .error { color: #a32d25; }
+
     .dialog-actions {
-      display: flex; justify-content: flex-end; gap: 8px; padding: 13px 22px;
-      border-top: 1px solid var(--line); background: #f4f8fc;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 13px 22px;
+      border-top: 1px solid var(--line);
+      background: #f4f8fc;
     }
+
+    #distribution { margin-top: 15px; border-top: 1px solid var(--line); padding-top: 12px; }
+    .plan-head, .pager { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .plan-head { justify-content: space-between; margin-bottom: 7px; font-size: 14px; }
+
+    .small-btn, .pager select {
+      border: 1px solid #aac9e1;
+      border-radius: 6px;
+      padding: 6px 10px;
+      color: #074c85;
+      background: #fff;
+      font: inherit;
+      font-size: 13px;
+    }
+
+    .small-btn:hover:enabled { background: var(--pale); }
+    .small-btn:disabled { opacity: .45; }
+
+    .page-fields {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+      gap: 8px;
+      max-height: 180px;
+      overflow: auto;
+      padding: 3px;
+    }
+
+    .page-fields label { margin: 0; font-size: 12px; }
+
+    .page-fields input {
+      display: block;
+      width: 100%;
+      margin-top: 4px;
+      padding: 7px;
+      border: 1px solid #91aec5;
+      border-radius: 5px;
+      font: inherit;
+      font-size: 16px;
+    }
+
+    .pager {
+      flex: none;
+      justify-content: center;
+      padding: 7px;
+      border-top: 1px solid var(--line);
+      background: #f4f8fc;
+    }
+
     @media (max-width: 740px) {
       :root { --page-gap: 8px; }
       .topbar-inner { grid-template-columns: 1fr auto; gap: 8px; padding-block: 8px; }
@@ -144,16 +315,22 @@
       th, td { padding: 9px 12px; }
       textarea { font-size: 16px; }
     }
+
     @media (max-width: 420px) {
       .topbar-inner { column-gap: 5px; }
-      .brand { gap: 6px; } .brand h1 { font-size: 17px; }
+      .brand { gap: 6px; }
+      .brand h1 { font-size: 17px; }
       .brand-mark { width: 29px; height: 29px; }
       .brand-mark .icon { width: 20px; height: 20px; }
-      .actions { gap: 5px; } .actions .btn { padding-inline: 8px; gap: 5px; }
-      .actions .icon { width: 16px; height: 16px; } .btn-copy { min-width: 79px; }
-      .dialog-head { padding: 16px 16px 0; } .dialog-body { padding: 16px; }
+      .actions { gap: 5px; }
+      .actions .btn { padding-inline: 8px; gap: 5px; }
+      .actions .icon { width: 16px; height: 16px; }
+      .btn-copy { min-width: 79px; }
+      .dialog-head { padding: 16px 16px 0; }
+      .dialog-body { padding: 16px; }
       .dialog-actions { padding: 12px 16px; }
     }
+
     @media (max-width: 325px) { .brand-mark { display: none; } }
     @media (max-height: 360px) { .empty-icon { display: none; } }
   </style>
@@ -173,76 +350,130 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-brand"/></svg></span>
+        <span class="brand-mark">
+          <svg class="icon" aria-hidden="true"><use href="#i-brand"/></svg>
+        </span>
         <h1>Campaña TC</h1>
       </div>
+
       <div class="tabs" role="tablist" aria-label="Secciones de la campaña">
         <button type="button" class="tab" role="tab" id="macro" aria-selected="true" aria-controls="panel">
-          <svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>Macro</button>
+          <svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>Macro
+        </button>
         <button type="button" class="tab" role="tab" id="credito" aria-selected="false" aria-controls="panel" tabindex="-1">
-          <svg class="icon" aria-hidden="true"><use href="#i-credit"/></svg>Crédito</button>
+          <svg class="icon" aria-hidden="true"><use href="#i-credit"/></svg>Crédito
+        </button>
         <button type="button" class="tab" role="tab" id="cargo" aria-selected="false" aria-controls="panel" tabindex="-1">
-          <svg class="icon" aria-hidden="true"><use href="#i-receipt"/></svg>Cargo</button>
+          <svg class="icon" aria-hidden="true"><use href="#i-receipt"/></svg>Cargo
+        </button>
       </div>
+
       <div class="actions" role="group" aria-label="Acciones de la tabla">
-        <button type="button" id="copy-records" class="btn btn-copy" title="Copiar filas y columnas a Excel sin encabezado" disabled>
-          <svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span id="copy-label">Copiar</span></button>
+        <button type="button" id="copy-records" class="btn btn-copy" title="Copiar todas las páginas a Excel sin encabezado" disabled>
+          <svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>
+          <span id="copy-label">Copiar</span>
+        </button>
         <button type="button" id="open-import" class="btn btn-import" aria-haspopup="dialog">
-          <svg class="icon" aria-hidden="true"><use href="#i-import"/></svg>Importar</button>
+          <svg class="icon" aria-hidden="true"><use href="#i-import"/></svg>Importar
+        </button>
       </div>
     </div>
   </header>
 
   <main class="workspace">
     <section id="panel" class="data-view" role="tabpanel" aria-labelledby="macro" tabindex="0">
-      <p id="storage-note" class="note storage-note" role="status" hidden>La tabla está disponible en esta pestaña, pero el navegador no pudo guardarla para la próxima recarga.</p>
+      <p id="storage-note" class="note storage-note" role="status" hidden>
+        La tabla está disponible en esta pestaña, pero el navegador no pudo guardarla para la próxima recarga.
+      </p>
+
       <div class="empty" id="empty-state">
-        <span class="empty-icon" aria-hidden="true"><svg class="icon"><use href="#i-table"/></svg></span>
+        <span class="empty-icon" aria-hidden="true">
+          <svg class="icon"><use href="#i-table"/></svg>
+        </span>
         <h2>Aún no hay datos</h2>
         <button type="button" id="empty-import" class="btn btn-secondary" aria-haspopup="dialog">
-          <svg class="icon" aria-hidden="true"><use href="#i-import"/></svg>Importar datos</button>
+          <svg class="icon" aria-hidden="true"><use href="#i-import"/></svg>Importar datos
+        </button>
       </div>
+
       <div id="table-scroll" class="table-scroll" role="region" aria-label="Datos importados" tabindex="0" hidden>
-        <table aria-label="Registros de la sección activa"><thead></thead><tbody></tbody></table>
+        <table aria-label="Registros de la sección activa">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
         <p id="headers-only" class="note" hidden>El texto importado contiene solo los encabezados.</p>
       </div>
+
+      <nav id="pager" class="pager" aria-label="Páginas de la tabla" hidden>
+        <button id="prev-page" class="small-btn" type="button" aria-label="Página anterior">‹</button>
+        <select id="page-select" aria-label="Ir a la página"></select>
+        <button id="next-page" class="small-btn" type="button" aria-label="Página siguiente">›</button>
+        <button id="copy-page" class="small-btn" type="button">Copiar página</button>
+      </nav>
     </section>
+
     <span id="announcement" class="visually-hidden" role="status"></span>
   </main>
 
   <dialog id="import-dialog" aria-labelledby="dialog-title">
-    <form id="import-form">
+    <form id="import-form" novalidate>
       <div class="dialog-head">
-        <span class="dialog-icon"><svg class="icon" aria-hidden="true"><use href="#i-import"/></svg></span>
+        <span class="dialog-icon">
+          <svg class="icon" aria-hidden="true"><use href="#i-import"/></svg>
+        </span>
         <h2 id="dialog-title">Importar en Macro</h2>
         <button type="button" class="close" id="close-dialog" aria-label="Cerrar ventana">
-          <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+          <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
       </div>
+
       <div class="dialog-body">
         <label for="csv-input">Texto separado por comas</label>
-        <p class="hint" id="csv-hint">Pega los encabezados en la primera línea y cada registro en una línea nueva.</p>
+        <p class="hint" id="csv-hint">
+          Pega la cabecera en la primera línea y los registros debajo. La cabecera queda fuera del conteo.
+        </p>
+
         <textarea id="csv-input" autofocus spellcheck="false" autocapitalize="off" autocomplete="off"
           aria-describedby="csv-hint replace-note import-error"
           placeholder="Código,Nombre,Estado&#10;001,Ana,Pendiente&#10;002,Luis,Contactado"></textarea>
+
+        <section id="distribution" aria-label="Distribución por páginas" hidden>
+          <div class="plan-head">
+            <strong id="import-count" role="status"></strong>
+            <button type="button" id="reset-pages" class="small-btn">Restablecer reparto</button>
+          </div>
+          <p class="hint" id="plan-hint">
+            De 1 a 49 registros por página. Las cantidades que edites quedan fijas y el resto se reparte automáticamente.
+          </p>
+          <div class="page-fields" id="page-fields"></div>
+        </section>
+
         <p id="replace-note" class="replace-note" hidden></p>
         <p id="import-error" class="error" role="alert" hidden></p>
       </div>
+
       <div class="dialog-actions">
         <button type="button" class="btn btn-secondary" id="cancel-import">Cancelar</button>
         <button type="submit" class="btn btn-primary" id="submit-import" disabled>
-          <svg class="icon" aria-hidden="true"><use href="#i-import"/></svg>Importar</button>
+          <svg class="icon" aria-hidden="true"><use href="#i-import"/></svg>Importar
+        </button>
       </div>
     </form>
   </dialog>
 
   <dialog id="copy-dialog" aria-labelledby="copy-title">
     <div class="dialog-head">
-      <span class="dialog-icon"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></span>
+      <span class="dialog-icon">
+        <svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>
+      </span>
       <h2 id="copy-title">Copiar registros</h2>
     </div>
     <div class="dialog-body">
       <label for="copy-output">Registros sin encabezado</label>
-      <p id="copy-hint" class="hint">Copia la selección con Ctrl+C, ⌘C o la opción Copiar de tu dispositivo. En Excel, selecciona la primera celda de destino y pega.</p>
+      <p id="copy-hint" class="hint">
+        Copia la selección con Ctrl+C, ⌘C o la opción Copiar de tu dispositivo.
+        En Excel, selecciona la primera celda de destino y pega.
+      </p>
       <textarea id="copy-output" aria-describedby="copy-hint" readonly spellcheck="false" wrap="off"></textarea>
     </div>
     <form method="dialog" class="dialog-actions">
@@ -253,7 +484,10 @@
   <script>
     "use strict";
 
-    // Lee registros CSV completos, incluidos los saltos de línea dentro de comillas.
+    const MAX_ROWS = 49;
+    const SESSION_PREFIX = "\u001eCampañaTC/1\n";
+
+    // Lee registros completos, incluidos los saltos de línea dentro de comillas.
     function parseCsv(source) {
       const text = source.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
       const records = [];
@@ -273,6 +507,7 @@
 
       for (let i = 0; i < text.length; i++) {
         const c = text[i];
+
         if (state === "quoted") {
           if (c === '"' && text[i + 1] === '"') {
             field += '"';
@@ -285,6 +520,7 @@
           }
           continue;
         }
+
         if (c === ",") {
           row.push(field);
           field = "";
@@ -304,32 +540,47 @@
           field += c;
         }
       }
-      if (state === "quoted") throw new Error("Falta cerrar las comillas del campo que empieza en la línea " + quoteLine + ".");
+
+      if (state === "quoted") {
+        throw new Error("Falta cerrar las comillas del campo que empieza en la línea " + quoteLine + ".");
+      }
+
       endRow();
       if (!records.length) throw new Error("Incluye al menos una fila de encabezados.");
 
       const first = records.shift();
-      const headers = Array.from({ length: width }, (_, i) => first[i]?.trim() ? first[i] : "Columna " + (i + 1));
+      const headers = Array.from(
+        { length: width },
+        (_, i) => first[i]?.trim() ? first[i] : "Columna " + (i + 1)
+      );
+
       sortBySurnames(headers, records);
       return { headers, rows: records };
     }
 
     function sortBySurnames(headers, rows) {
-      const names = headers.map(name => name.normalize("NFKC").toLowerCase().replace(/[\s._-]+/g, ""));
+      const names = headers.map(name =>
+        name.normalize("NFKC").toLowerCase().replace(/[\s._-]+/g, "")
+      );
+
       const columns = [
         names.findIndex(name => /^(?:ap|ape|apellido)?paterno$/.test(name)),
         names.findIndex(name => /^(?:ap|ape|apellido)?materno$/.test(name))
       ].filter(index => index >= 0);
+
       if (!columns.length || rows.length < 2) return;
 
       const collator = new Intl.Collator("es-PE", { sensitivity: "base" });
+
       rows.sort((left, right) => {
         for (const col of columns) {
           const a = (left[col] ?? "").trim();
           const b = (right[col] ?? "").trim();
+
           if (a === b) continue;
           if (!a) return 1;
           if (!b) return -1;
+
           const order = collator.compare(a, b);
           if (order) return order;
         }
@@ -340,28 +591,87 @@
     function spreadsheetClipboard(model) {
       const width = model.headers.length;
       const textRows = [], htmlRows = [];
+
       // El formato de texto conserva códigos como 0007 en la tabla del portapapeles.
       const cellTag = '<td x:str sdnum="0;0;@" style=\'mso-number-format:"\\@";white-space:pre-wrap\'>';
+
       for (const row of model.rows) {
         const fields = [], cells = [];
+
         for (let col = 0; col < width; col++) {
           const value = row[col] ?? "";
           const quote = /["\t\r\n]|^\s|\s$/.test(value) || (width === 1 && value === "");
           fields.push(quote ? '"' + value.replace(/"/g, '""') + '"' : value);
-          let content = value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+
+          let content = value
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
             .replace(/\r\n?|\n/g, '<br style="mso-data-placement:same-cell">');
+
           if (/^ | $| {2,}|\t/.test(value)) {
             content = '<pre style="display:inline;margin:0;font:inherit;white-space:pre-wrap">' + content + "</pre>";
           }
+
           cells.push(cellTag + content + "</td>");
         }
+
         textRows.push(fields.join("\t"));
         htmlRows.push("<tr>" + cells.join("") + "</tr>");
       }
+
       return {
         text: textRows.join("\r\n"),
-        html: '<table xmlns:x="urn:schemas-microsoft-com:office:excel"><tbody>' + htmlRows.join("") + "</tbody></table>"
+        html: '<table xmlns:x="urn:schemas-microsoft-com:office:excel"><tbody>' +
+          htmlRows.join("") + "</tbody></table>"
       };
+    }
+
+    function distribute(total, fixed = new Map()) {
+      let remaining = total;
+      let lastFixed = -1;
+
+      for (const [index, size] of fixed) {
+        if (!Number.isInteger(size) || size < 1 || size > MAX_ROWS) {
+          throw new Error("Página " + (index + 1) + ". Escribe un número entero de 1 a 49.");
+        }
+        remaining -= size;
+        lastFixed = Math.max(lastFixed, index);
+      }
+
+      // Cada página automática anterior a una página fija necesita al menos una fila.
+      const required = lastFixed + 1 - fixed.size;
+      if (remaining < required) {
+        throw new Error("Estas cantidades superan los registros disponibles. Reduce una cantidad o restablece el reparto.");
+      }
+
+      let automatic = Math.max(required, Math.ceil(remaining / MAX_ROWS));
+      const count = fixed.size + automatic;
+      const sizes = [];
+
+      for (let i = 0; i < count; i++) {
+        if (fixed.has(i)) {
+          sizes.push(fixed.get(i));
+        } else {
+          const size = Math.min(MAX_ROWS, remaining - (automatic - 1));
+          sizes.push(size);
+          remaining -= size;
+          automatic--;
+        }
+      }
+
+      return sizes;
+    }
+
+    function validSizes(sizes, total) {
+      return Array.isArray(sizes) &&
+        sizes.every(n => Number.isInteger(n) && n >= 1 && n <= MAX_ROWS) &&
+        sizes.reduce((sum, n) => sum + n, 0) === total;
+    }
+
+    function rowsOnPage(model) {
+      const start = model.sizes.slice(0, model.page).reduce((sum, n) => sum + n, 0);
+      return model.rows.slice(start, start + (model.sizes[model.page] ?? 0));
     }
 
     const byId = id => document.getElementById(id);
@@ -372,22 +682,30 @@
     const error = byId("import-error");
     const copyButton = byId("copy-records");
     const copyLabel = byId("copy-label");
+    const pageCopy = byId("copy-page");
+    const pageSelect = byId("page-select");
+    const pageFields = byId("page-fields");
     const copyDialog = byId("copy-dialog");
     const copyOutput = byId("copy-output");
     const scroller = byId("table-scroll");
     const head = scroller.querySelector("thead");
     const body = scroller.querySelector("tbody");
+
     const tables = new Map();
     const memoryOnly = new Set();
+    const fixed = new Map();
+
+    let draft = null;
+    let draftText = "";
     let active = tabs[0];
     let returnFocus = byId("open-import");
-    let renderFrame = 0;
     let feedbackTimer = 0;
     let copyRequest = 0;
     let manualClipboard = null;
+    let copyFocus = copyButton;
 
     function storageKey(id) {
-      // Mantiene los datos que ya se importaron en la tercera pestaña.
+      // Conserva los datos importados con el nombre anterior de la pestaña Cargo.
       const slot = id === "cargo" ? "carro" : id;
       return "tc-guion-ultimate:" + location.pathname + ":" + slot;
     }
@@ -395,34 +713,52 @@
     function getTable(id) {
       if (!tables.has(id)) {
         let model = null;
+
         try {
-          const source = sessionStorage.getItem(storageKey(id));
-          if (source !== null) model = parseCsv(source);
-        } catch { /* Un navegador con almacenamiento restringido puede funcionar en memoria. */ }
+          const raw = sessionStorage.getItem(storageKey(id));
+          if (raw !== null) {
+            const saved = raw.startsWith(SESSION_PREFIX)
+              ? JSON.parse(raw.slice(SESSION_PREFIX.length))
+              : { csv: raw };
+
+            model = parseCsv(saved.csv);
+            model.sizes = validSizes(saved.sizes, model.rows.length)
+              ? saved.sizes
+              : distribute(model.rows.length);
+            model.page = 0;
+          }
+        } catch {
+          // La página también puede trabajar en memoria.
+        }
+
         tables.set(id, model);
       }
+
       return tables.get(id);
     }
 
     function resetCopyLabel() {
       clearTimeout(feedbackTimer);
       copyLabel.textContent = "Copiar";
+      pageCopy.textContent = "Copiar página";
     }
 
     function renderTable(model) {
       copyRequest++;
-      cancelAnimationFrame(renderFrame);
       head.replaceChildren();
       body.replaceChildren();
+      pageSelect.replaceChildren();
+
+      byId("pager").hidden = !model || model.sizes.length < 2;
       scroller.hidden = !model;
       byId("empty-state").hidden = Boolean(model);
       byId("headers-only").hidden = !model || model.rows.length > 0;
       byId("storage-note").hidden = !memoryOnly.has(active.id);
       copyButton.disabled = !model?.rows.length;
       resetCopyLabel();
+
       if (!model) return;
 
-      scroller.scrollTop = scroller.scrollLeft = 0;
       const headerRow = head.insertRow();
       for (const label of model.headers) {
         const th = document.createElement("th");
@@ -431,47 +767,77 @@
         headerRow.append(th);
       }
 
-      // Las tablas grandes se dibujan por bloques para mantener las pestañas utilizables.
-      const batchSize = Math.max(1, Math.floor(2400 / model.headers.length));
-      let next = 0;
-      function appendBatch() {
-        const fragment = document.createDocumentFragment();
-        const end = Math.min(next + batchSize, model.rows.length);
-        for (; next < end; next++) {
-          const record = model.rows[next];
-          const tr = document.createElement("tr");
-          for (let col = 0; col < model.headers.length; col++) {
-            tr.insertCell().textContent = record[col] ?? "";
-          }
-          fragment.append(tr);
-        }
-        body.append(fragment);
-        if (next < model.rows.length) renderFrame = requestAnimationFrame(appendBatch);
-      }
-      appendBatch();
+      model.sizes.forEach((size, i) => {
+        const label = "Página " + (i + 1) + " de " + model.sizes.length +
+          " · " + size + (size === 1 ? " registro" : " registros");
+        pageSelect.add(new Option(label, String(i)));
+      });
+
+      renderPage(model);
     }
+
+    function renderPage(model) {
+      const fragment = document.createDocumentFragment();
+
+      for (const record of rowsOnPage(model)) {
+        const tr = document.createElement("tr");
+        for (let col = 0; col < model.headers.length; col++) {
+          tr.insertCell().textContent = record[col] ?? "";
+        }
+        fragment.append(tr);
+      }
+
+      body.replaceChildren(fragment);
+      scroller.scrollTop = scroller.scrollLeft = 0;
+      pageSelect.value = String(model.page);
+      byId("prev-page").disabled = model.page === 0;
+      byId("next-page").disabled = model.page >= model.sizes.length - 1;
+    }
+
+    function goToPage(index) {
+      const model = getTable(active.id);
+      if (!model || !Number.isInteger(index) || index < 0 || index >= model.sizes.length) return;
+
+      model.page = index;
+      copyRequest++;
+      resetCopyLabel();
+      renderPage(model);
+      byId("announcement").textContent = pageSelect.selectedOptions[0].text;
+    }
+
+    byId("prev-page").addEventListener("click", () => goToPage(Number(pageSelect.value) - 1));
+    byId("next-page").addEventListener("click", () => goToPage(Number(pageSelect.value) + 1));
+    pageSelect.addEventListener("change", () => goToPage(Number(pageSelect.value)));
 
     function activate(tab) {
       active = tab;
+
       for (const item of tabs) {
         item.setAttribute("aria-selected", String(item === active));
         item.tabIndex = item === active ? 0 : -1;
       }
+
       byId("panel").setAttribute("aria-labelledby", tab.id);
       byId("announcement").textContent = "";
       renderTable(getTable(tab.id));
     }
 
     tabs.forEach((tab, index) => {
-      tab.addEventListener("click", () => { if (active !== tab) activate(tab); });
+      tab.addEventListener("click", () => {
+        if (active !== tab) activate(tab);
+      });
+
       tab.addEventListener("keydown", event => {
         const destinations = {
           ArrowLeft: (index + tabs.length - 1) % tabs.length,
           ArrowRight: (index + 1) % tabs.length,
-          Home: 0, End: tabs.length - 1
+          Home: 0,
+          End: tabs.length - 1
         };
+
         if (!Object.hasOwn(destinations, event.key)) return;
         event.preventDefault();
+
         const nextTab = tabs[destinations[event.key]];
         nextTab.focus();
         activate(nextTab);
@@ -484,13 +850,118 @@
       input.removeAttribute("aria-invalid");
     }
 
-    async function copyRecords() {
+    function updatePageFields(sizes, editing) {
+      while (pageFields.children.length > sizes.length) {
+        pageFields.lastElementChild.remove();
+      }
+
+      sizes.forEach((size, i) => {
+        let label = pageFields.children[i];
+
+        if (!label) {
+          label = document.createElement("label");
+
+          const field = document.createElement("input");
+          field.type = "number";
+          field.inputMode = "numeric";
+          field.min = "1";
+          field.max = String(MAX_ROWS);
+          field.step = "1";
+          field.dataset.page = String(i);
+
+          label.append("Página " + (i + 1), field);
+          pageFields.append(label);
+        }
+
+        const field = label.lastElementChild;
+        if (field !== editing) field.value = String(size);
+        field.removeAttribute("aria-invalid");
+      });
+    }
+
+    function updatePlan(editing = null) {
+      if (!draft) return;
+
+      clearError();
+      const total = draft.rows.length;
+      const count = byId("import-count");
+      const summary = total + (total === 1 ? " registro" : " registros");
+
+      count.textContent = summary;
+      byId("plan-hint").hidden = total === 0;
+      byId("reset-pages").hidden = total === 0;
+      byId("reset-pages").disabled = fixed.size === 0;
+      pageFields.hidden = total === 0;
+
+      try {
+        const sizes = distribute(total, fixed);
+        draft.sizes = sizes;
+        draft.page = 0;
+
+        updatePageFields(sizes, editing);
+        count.textContent = summary + " · " + sizes.length +
+          (sizes.length === 1 ? " página" : " páginas");
+        submit.disabled = false;
+      } catch (problem) {
+        draft.sizes = null;
+        submit.disabled = true;
+        error.textContent = problem.message;
+        error.hidden = false;
+        editing?.setAttribute("aria-invalid", "true");
+      }
+    }
+
+    function previewImport() {
+      const previousTotal = draft?.rows.length;
+      draftText = input.value;
+      draft = null;
+      submit.disabled = true;
+      byId("distribution").hidden = true;
+      clearError();
+
+      if (!draftText.trim()) {
+        fixed.clear();
+        return;
+      }
+
+      try {
+        draft = parseCsv(draftText);
+      } catch (problem) {
+        error.textContent = problem.message;
+        error.hidden = false;
+        input.setAttribute("aria-invalid", "true");
+        return;
+      }
+
+      if (draft.rows.length !== previousTotal) fixed.clear();
+      byId("distribution").hidden = false;
+      updatePlan();
+    }
+
+    pageFields.addEventListener("input", event => {
+      const field = event.target;
+      if (!draft || !field.matches("input[data-page]")) return;
+
+      fixed.set(Number(field.dataset.page), field.valueAsNumber);
+      updatePlan(field);
+    });
+
+    byId("reset-pages").addEventListener("click", () => {
+      fixed.clear();
+      updatePlan();
+    });
+
+    async function copyRecords(onlyPage) {
       const model = getTable(active.id);
       if (!model?.rows.length) return;
+
       const request = ++copyRequest;
-      const data = spreadsheetClipboard(model);
+      const data = spreadsheetClipboard(
+        onlyPage ? { headers: model.headers, rows: rowsOnPage(model) } : model
+      );
       const clipboard = navigator.clipboard;
       let copied = false;
+
       if (clipboard?.write && typeof ClipboardItem === "function") {
         try {
           await clipboard.write([new ClipboardItem({
@@ -498,27 +969,46 @@
             "text/plain": new Blob([data.text], { type: "text/plain" })
           })]);
           copied = true;
-        } catch { /* Algunos navegadores solo admiten texto en el portapapeles. */ }
+        } catch {
+          // Se intentará copiar desde una selección.
+        }
       }
+
       if (request !== copyRequest) return;
+
       if (!copied) {
         if (dialog.open || copyDialog.open) return;
+
+        copyFocus = onlyPage ? pageCopy : copyButton;
         manualClipboard = data;
         copyOutput.value = data.text;
         copyDialog.showModal();
         copyOutput.focus();
         copyOutput.select();
-        try { copied = document.execCommand("copy"); } catch { /* El texto queda seleccionado. */ }
-        if (!copied && clipboard?.writeText) {
-          try { await clipboard.writeText(data.text); copied = true; }
-          catch { /* El texto tabulado queda seleccionado para copiar a mano. */ }
+
+        try {
+          copied = document.execCommand("copy");
+        } catch {
+          // La selección sigue disponible para el usuario.
         }
+
+        if (!copied && clipboard?.writeText) {
+          try {
+            await clipboard.writeText(data.text);
+            copied = true;
+          } catch {
+            // El texto tabulado queda seleccionado para copiar a mano.
+          }
+        }
+
         if (!copied || request !== copyRequest || !copyDialog.open) return;
         copyDialog.close();
       }
+
       resetCopyLabel();
-      copyLabel.textContent = "Copiado";
-      byId("announcement").textContent = "Registros copiados.";
+      const status = onlyPage ? "Página copiada" : "Copiado";
+      (onlyPage ? pageCopy : copyLabel).textContent = status;
+      byId("announcement").textContent = status;
       feedbackTimer = setTimeout(resetCopyLabel, 2000);
     }
 
@@ -526,61 +1016,77 @@
       returnFocus = event.currentTarget;
       clearError();
       submit.disabled = true;
+
       const name = active.textContent.trim();
       byId("dialog-title").textContent = "Importar en " + name;
+
       const note = byId("replace-note");
       note.hidden = !getTable(active.id);
       note.textContent = note.hidden ? "" : "Al importar, se reemplazará la tabla actual de " + name + ".";
+
       dialog.showModal();
       input.focus();
     }
 
-    copyButton.addEventListener("click", copyRecords);
+    copyButton.addEventListener("click", () => copyRecords(false));
+    pageCopy.addEventListener("click", () => copyRecords(true));
+
     copyOutput.addEventListener("copy", event => {
       if (!manualClipboard || !event.clipboardData) return;
       if (copyOutput.selectionStart !== 0 || copyOutput.selectionEnd !== copyOutput.value.length) return;
+
       event.clipboardData.setData("text/plain", manualClipboard.text);
       event.clipboardData.setData("text/html", manualClipboard.html);
       event.preventDefault();
     });
+
     copyDialog.addEventListener("close", () => {
       manualClipboard = null;
       copyOutput.value = "";
-      if (!copyButton.disabled) copyButton.focus({ preventScroll: true });
+      if (!copyFocus.disabled) copyFocus.focus({ preventScroll: true });
     });
+
     byId("open-import").addEventListener("click", openImport);
     byId("empty-import").addEventListener("click", openImport);
     byId("close-dialog").addEventListener("click", () => dialog.close());
     byId("cancel-import").addEventListener("click", () => dialog.close());
+
     dialog.addEventListener("close", () => {
       input.value = "";
+      draftText = "";
+      draft = null;
+      fixed.clear();
+      pageFields.replaceChildren();
+      byId("distribution").hidden = true;
+
       const target = returnFocus.getClientRects().length ? returnFocus : byId("open-import");
       target.focus({ preventScroll: true });
     });
-    input.addEventListener("input", () => {
-      clearError();
-      submit.disabled = !input.value.trim();
-    });
+
+    input.addEventListener("input", previewImport);
+
     byId("import-form").addEventListener("submit", event => {
       event.preventDefault();
-      let model;
-      try {
-        model = parseCsv(input.value);
-      } catch (problem) {
-        error.textContent = problem.message;
-        error.hidden = false;
-        input.setAttribute("aria-invalid", "true");
-        input.focus();
-        return;
-      }
+
+      if (draftText !== input.value) previewImport();
+      const model = draft;
+      if (!model || !validSizes(model.sizes, model.rows.length)) return;
+
       tables.set(active.id, model);
+
       try {
-        sessionStorage.setItem(storageKey(active.id), input.value);
+        const saved = { csv: draftText, sizes: model.sizes };
+        sessionStorage.setItem(storageKey(active.id), SESSION_PREFIX + JSON.stringify(saved));
         memoryOnly.delete(active.id);
       } catch {
         memoryOnly.add(active.id);
-        try { sessionStorage.removeItem(storageKey(active.id)); } catch { /* Solo en memoria. */ }
+        try {
+          sessionStorage.removeItem(storageKey(active.id));
+        } catch {
+          // Los datos siguen disponibles en memoria.
+        }
       }
+
       renderTable(model);
       dialog.close();
       byId("announcement").textContent = "Tabla de " + active.textContent.trim() + " importada.";
