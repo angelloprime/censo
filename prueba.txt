@@ -153,7 +153,8 @@ const REGION_FOR_PHONE = new Map([
 const PHONE_REGION_COLUMNS = new Set(REGION_FOR_PHONE.values());
 const PHONE_REGION_NAMES = new Map([["CUSCO", "CUZCO"], ["CALLAO", "LIMA"]]);
 
-function cleanImportedCell(raw, { stripApostrophe, phoneRegion }) {
+function cleanImportedCell(raw, { spouseColumn, stripApostrophe, phoneRegion }) {
+  if (spouseColumn) return "";
   const value = stripApostrophe ? raw.replace(/^([ \t]*)'/, "$1") : raw;
   const marker = value.trim();
   if (marker === "\\N" || marker.toLowerCase() === "null") return "";
@@ -163,7 +164,6 @@ function cleanImportedCell(raw, { stripApostrophe, phoneRegion }) {
 
 function formatPhone(value, region) {
   const digits = value.replace(/\D/g, "");
-  if (!digits) return "";
   const length = region.trim().toUpperCase() === "LIMA" ? 7 : 6;
   return digits.slice(0, length).padEnd(length, "0");
 }
@@ -229,6 +229,7 @@ function parseCsv(source) {
     .toLowerCase().replace(/[\s./_-]+/g, ""));
   const regionKeys = keys.map(key => key.replace(/[()]/g, ""));
   const rules = keys.map((key, col) => ({
+    spouseColumn: key.includes("conyuge"),
     stripApostrophe: APOSTROPHE_COLUMNS.has(key),
     phoneRegion: PHONE_REGION_COLUMNS.has(regionKeys[col])
   }));
@@ -238,7 +239,7 @@ function parseCsv(source) {
     const regionKey = REGION_FOR_PHONE.get(key);
     if (!regionKey) continue;
     const regionCol = regionKeys.indexOf(regionKey);
-    if (regionCol >= 0) phonePairs.push({ phoneCol, regionCol });
+    phonePairs.push({ phoneCol, regionCol });
   }
 
   for (const record of records) {
@@ -247,9 +248,10 @@ function parseCsv(source) {
     }
     // CALLAO ya figura como LIMA, incluso si la localidad viene después del teléfono.
     for (const { phoneCol, regionCol } of phonePairs) {
-      if (record[phoneCol]) {
-        record[phoneCol] = formatPhone(record[phoneCol], record[regionCol] ?? "");
-      }
+      const value = record[phoneCol] ?? "";
+      // Sin cabecera de localidad, solo se rellenan los teléfonos vacíos.
+      if (regionCol < 0 && value.trim()) continue;
+      record[phoneCol] = formatPhone(value, record[regionCol] ?? "");
     }
   }
   sortBySurnames(keys, records);
