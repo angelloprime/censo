@@ -1,782 +1,621 @@
 <!doctype html>
 <html lang="es-PE">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#072146">
-  <title>Campaña TC</title>
-  <style>
-    :root {
-      color-scheme: light;
-      font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
-      color: #102e50;
-      background: #fff;
-      --navy: #072146;
-      --blue: #1464a5;
-      --muted: #486681;
-      --line: #c9ddec;
-      --pale: #edf6fd;
-      --page-gap: 12px;
-    }
-    *, *::before, *::after { box-sizing: border-box; }
-    body {
-      margin: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column;
-    }
-    button, textarea { font: inherit; }
-    button { cursor: pointer; }
-    button:disabled { cursor: default; }
-    :focus-visible { outline: 3px solid #1874bb; outline-offset: 2px; }
-    .topbar :focus-visible { outline-color: #88d3ff; }
-    [hidden] { display: none !important; }
-    .visually-hidden {
-      position: absolute; width: 1px; height: 1px; overflow: hidden;
-      clip-path: inset(50%); white-space: nowrap;
-    }
-    .symbols { position: absolute; width: 0; height: 0; overflow: hidden; }
-    .icon {
-      width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor;
-      stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
-    }
-    .topbar { flex: none; background: var(--navy); color: #fff; }
-    .topbar-inner {
-      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-      gap: 16px; width: 100%; min-height: 62px; padding: 8px var(--page-gap);
-    }
-    .brand { display: flex; gap: 9px; align-items: center; white-space: nowrap; }
-    .brand-mark {
-      width: 35px; height: 35px; display: grid; place-items: center;
-      background: #134780; color: #a4ddff; border-radius: 8px;
-    }
-    .brand-mark .icon { width: 23px; height: 23px; }
-    .brand h1 { margin: 0; font-size: 21px; line-height: 1.2; letter-spacing: -.035em; }
-    .tabs {
-      display: flex; gap: 2px; padding: 3px;
-      border: 1px solid #3b5e87; border-radius: 9px; background: #0c3059;
-    }
-    .tab, .btn {
-      display: inline-flex; gap: 7px; align-items: center; justify-content: center;
-      font-size: 14px; font-weight: 650; line-height: 1.2; border-radius: 6px;
-      border: 1px solid transparent;
-    }
-    .tab { padding: 7px 16px; min-height: 34px; color: #d8eaff; background: transparent; }
-    .tab:hover { background: #194774; }
-    .tab[aria-selected="true"] { background: #e4f4ff; color: #073763; border-color: #a3d8fa; }
-    .tab .icon { width: 17px; height: 17px; }
-    .actions { display: flex; align-items: center; gap: 8px; justify-self: end; }
-    .btn { min-height: 39px; padding: 8px 14px; }
-    .btn-primary { color: white; background: var(--blue); }
-    .btn-primary:hover { background: #004481; }
-    .btn-secondary { color: #074c85; background: white; border-color: #aac9e1; }
-    .btn-secondary:hover { background: var(--pale); }
-    .btn-primary:disabled { background: #dce7f0; color: #536b80; }
-    .btn-import { background: #67c5ff; color: #062447; }
-    .btn-import:hover { background: #92d5ff; }
-    .btn-copy { min-width: 96px; background: transparent; color: #fff; border-color: #86accf; }
-    .btn-copy:hover { background: #194572; }
-    .btn-copy:disabled { color: #acc2d7; background: transparent; border-color: #4a6582; }
-    .workspace, .data-view { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
-    .workspace { padding: var(--page-gap); background: #f3f7fb; }
-    .data-view { overflow: hidden; border: 1px solid var(--line); border-radius: 9px; background: white; }
-    .data-view:focus-visible, .table-scroll:focus-visible { outline-offset: -3px; }
-    .table-scroll { flex: 1; min-width: 0; min-height: 0; overflow: auto; overflow-anchor: none; }
-    table { width: max-content; min-width: 100%; border-spacing: 0; font-size: 14px; }
-    th, td {
-      min-width: 7rem; max-width: 32rem; text-align: start; vertical-align: top;
-      padding: 10px 15px; line-height: 1.45; border-bottom: 1px solid #d7e5f0;
-      white-space: pre-wrap; overflow-wrap: anywhere;
-    }
-    th { position: sticky; top: 0; z-index: 1; background: #deedf9; color: #083d68; border-bottom-color: #aac9e0; }
-    th + th, td + td { border-inline-start: 1px solid #d7e5f0; }
-    tbody tr:nth-child(odd) { background: white; }
-    tbody tr:nth-child(even) { background: #eef6fd; }
-    tbody tr:hover { background: #e0f0fd; }
-    .empty {
-      flex: 1; display: grid; align-content: center; justify-items: center;
-      padding: 16px; gap: 13px; text-align: center; overflow: auto;
-    }
-    .empty-icon, .dialog-icon {
-      display: grid; place-items: center; flex: none; background: #e5f3ff; color: #1464a5;
-      border-radius: 10px;
-    }
-    .empty-icon { width: 54px; height: 54px; }
-    .empty-icon .icon { width: 27px; height: 27px; }
-    .empty h2 { margin: 0; font-size: 20px; letter-spacing: -.035em; }
-    .note { margin: 0; padding: 10px 15px; font-size: 14px; line-height: 1.5; color: var(--muted); }
-    dialog {
-      width: min(540px, calc(100% - 24px)); max-height: 90vh; max-height: 90dvh;
-      overflow: auto; padding: 0; border: 1px solid #bdcfdf; border-radius: 14px;
-      color: #102e50; background: white; box-shadow: 0 18px 70px #061f4433;
-    }
-    dialog::backdrop { background: #061b38a6; }
-    .dialog-head { display: flex; align-items: center; gap: 11px; padding: 19px 22px 0; }
-    .dialog-icon { width: 37px; height: 37px; }
-    .dialog-head h2 { margin: 0; font-size: 20px; letter-spacing: -.035em; }
-    .close {
-      display: grid; place-items: center; margin-inline-start: auto; width: 37px; height: 37px;
-      padding: 0; border: 0; border-radius: 7px; background: transparent; color: #486681;
-    }
-    .close:hover { background: var(--pale); }
-    .dialog-body { padding: 18px 22px 20px; }
-    .dialog-body label { display: block; margin: 0 0 6px; font-size: 14px; font-weight: 650; }
-    .hint { margin: 0 0 12px; font-size: 14px; line-height: 1.5; color: var(--muted); }
-    textarea {
-      display: block; width: 100%; min-height: 100px; height: clamp(125px, 24vh, 220px);
-      padding: 12px; resize: vertical; border: 1px solid #91aec5; border-radius: 7px;
-      line-height: 1.55; font-family: ui-monospace, Consolas, monospace; font-size: 14px;
-      color: #123655; background: #fbfdff;
-    }
-    textarea::placeholder { color: #667d91; opacity: 1; }
-    textarea[aria-invalid="true"] { border-color: #ab3229; }
-    .replace-note, .error { margin: 10px 0 0; font-size: 13px; line-height: 1.5; }
-    .replace-note { color: #735018; }
-    .error { color: #a32d25; }
-    .dialog-actions {
-      display: flex; justify-content: flex-end; gap: 8px; padding: 13px 22px;
-      border-top: 1px solid var(--line); background: #f4f8fc;
-    }
-    #distribution { margin-top: 15px; border-top: 1px solid var(--line); padding-top: 12px; }
-    .plan-head, .pager { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .plan-head { justify-content: space-between; margin-bottom: 7px; font-size: 14px; }
-    .small-btn, .pager select {
-      border: 1px solid #aac9e1; border-radius: 6px; padding: 6px 10px;
-      color: #074c85; background: #fff; font: inherit; font-size: 13px;
-    }
-    .small-btn:hover:enabled { background: var(--pale); }
-    .small-btn:disabled { opacity: .45; }
-    .page-fields {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
-      gap: 8px; max-height: 180px; overflow: auto; padding: 3px;
-    }
-    .page-fields label { margin: 0; font-size: 12px; }
-    .page-fields input {
-      display: block; width: 100%; margin-top: 4px; padding: 7px;
-      border: 1px solid #91aec5; border-radius: 5px; font: inherit; font-size: 16px;
-    }
-    .pager { flex: none; justify-content: center; padding: 7px; border-top: 1px solid var(--line); background: #f4f8fc; }
-    @media (max-width: 740px) {
-      :root { --page-gap: 8px; }
-      .topbar-inner { grid-template-columns: 1fr auto; gap: 8px; padding-block: 8px; }
-      .tabs { grid-row: 2; grid-column: 1 / -1; }
-      .tab { flex: 1; min-height: 36px; padding-inline: 8px; }
-      .actions { grid-row: 1; grid-column: 2; }
-      th, td { padding: 9px 12px; }
-      textarea { font-size: 16px; }
-    }
-    @media (max-width: 420px) {
-      .topbar-inner { column-gap: 5px; }
-      .brand { gap: 6px; } .brand h1 { font-size: 17px; }
-      .brand-mark { width: 29px; height: 29px; }
-      .brand-mark .icon { width: 20px; height: 20px; }
-      .actions { gap: 5px; } .actions .btn { padding-inline: 8px; gap: 5px; }
-      .actions .icon { width: 16px; height: 16px; } .btn-copy { min-width: 79px; }
-      .dialog-head { padding: 16px 16px 0; } .dialog-body { padding: 16px; }
-      .dialog-actions { padding: 12px 16px; }
-    }
-    @media (max-width: 325px) { .brand-mark { display: none; } }
-    @media (max-height: 360px) { .empty-icon { display: none; } }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#072146">
+<title>Campaña TC</title>
+<style>
+:root { font: 15px Inter, "Segoe UI", Roboto, Arial, sans-serif; color: #102e50; --navy: #072146; --line: #bfd6e7; --gap: 12px; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column; background: #f3f7fb; }
+button, input, select, textarea { font: inherit; }
+button, select { padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; background: white; color: #074c85; }
+button { cursor: pointer; font-weight: 600; }
+button:hover:enabled { filter: brightness(.95); }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 3px solid #4ba7e8; outline-offset: 2px; }
+header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; min-height: 62px; padding: 8px var(--gap); background: var(--navy); color: white; }
+h1, h2, p { margin: 0; }
+h1 { display: flex; align-items: center; gap: 8px; font-size: 21px; white-space: nowrap; }
+h2 { font-size: 20px; }
+svg.icon { width: 18px; height: 18px; vertical-align: -.2em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; background: #134780; color: #a4ddff; }
+#tabs, .actions, .bar { display: flex; gap: 7px; align-items: center; }
+#tabs { gap: 2px; padding: 3px; border: 1px solid #3b5e87; border-radius: 9px; background: #0c3059; }
+#tabs button { background: transparent; color: #d8eaff; border-color: transparent; }
+#tabs [aria-selected="true"] { background: #e4f4ff; color: #073763; }
+.actions { justify-self: end; }
+#copy { background: transparent; color: white; border-color: #86accf; }
+#open { background: #67c5ff; color: var(--navy); border-color: transparent; }
+main { flex: 1; min-height: 0; padding: var(--gap); display: flex; }
+#panel { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; background: white; border: 1px solid var(--line); border-radius: 9px; }
+#empty { flex: 1; display: grid; place-content: center; justify-items: center; gap: 12px; }
+#empty > .icon { width: 54px; height: 54px; padding: 13px; border-radius: 10px; background: #e5f3ff; color: #1464a5; }
+#scroll { flex: 1; min-height: 0; overflow: auto; overflow-anchor: none; }
+table { width: max-content; min-width: 100%; border-spacing: 0; font-size: 14px; }
+th, td { min-width: 7rem; max-width: 32rem; padding: 10px 15px; border-right: 1px solid #d7e5f0; border-bottom: 1px solid #d7e5f0; text-align: left; vertical-align: top; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+th { position: sticky; top: 0; z-index: 1; color: #083d68; background: #deedf9; }
+tbody tr:nth-child(even) { background: #eef6fd; }
+tbody tr:hover { background: #e0f0fd; }
+.bar { justify-content: flex-end; flex-wrap: wrap; padding: 10px 16px; border-top: 1px solid var(--line); background: #f4f8fc; }
+#pager { justify-content: center; padding: 6px; font-size: 13px; }
+dialog { padding: 0; width: min(540px, calc(100% - 24px)); max-height: 90dvh; overflow: auto; color: inherit; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 18px 60px #07214633; }
+dialog::backdrop { background: #061b38a6; }
+.content { padding: 18px 20px; display: grid; gap: 10px; }
+.title, .plan-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.hint, #onlyHead { color: #486681; font-size: 14px; line-height: 1.45; }
+#onlyHead { padding: 12px; }
+textarea { width: 100%; height: clamp(125px, 24vh, 220px); padding: 10px; border: 1px solid #91aec5; border-radius: 7px; resize: vertical; font: 14px/1.5 ui-monospace, Consolas, monospace; }
+#plan { display: grid; gap: 8px; }
+#fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(85px, 1fr)); gap: 8px; max-height: 180px; overflow: auto; padding: 3px; }
+#fields label { font-size: 13px; }
+#fields input { display: block; width: 100%; margin-top: 4px; padding: 6px; border: 1px solid #91aec5; border-radius: 5px; }
+#submit { color: white; background: #1464a5; }
+#error { color: #a32d25; }
+#replace { color: #735018; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 740px) {
+  :root { --gap: 8px; }
+  header { grid-template-columns: 1fr auto; gap: 7px; }
+  #tabs { grid-column: 1 / -1; grid-row: 2; }
+  #tabs button { flex: 1; }
+  .actions { grid-column: 2; grid-row: 1; }
+  textarea, input { font-size: 16px; }
+}
+@media (max-width: 420px) {
+  h1 { font-size: 17px; gap: 4px; }
+  .actions { gap: 4px; }
+  button { padding: 7px 8px; }
+  .mark { width: 25px; height: 28px; }
+}
+@media (max-width: 325px) { .mark { display: none; } }
+</style>
 </head>
 <body>
-  <svg class="symbols" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-    <symbol id="i-brand" viewBox="0 0 24 24"><path d="m3.5 8.5 1.4-4.1a1.6 1.6 0 0 1 2-1l12.5 4.1"/><rect x="2.7" y="8" width="18.8" height="12.4" rx="2.6"/><path d="M3 12h18M6.5 16.6h4"/></symbol>
-    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.4"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.4"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.4"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.4"/></symbol>
-    <symbol id="i-credit" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M3 10h18M6.5 15h4"/></symbol>
-    <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 3.5h14v17l-2.3-1.6-2.4 1.6-2.3-1.6-2.3 1.6-2.4-1.6L5 20.5zM8.5 8h7M8.5 12h7M8.5 16h3"/></symbol>
-    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12.5" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol>
-    <symbol id="i-import" viewBox="0 0 24 24"><path d="M12 3v12m-4.5-4.5L12 15l4.5-4.5M4 15v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4"/></symbol>
-    <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14.5h18M9.5 9v11"/></symbol>
-    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
-  </svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></symbol>
+  <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18M3 12h18"/></symbol>
+  <symbol id="receipt" viewBox="0 0 24 24"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2zM8 8h8M8 12h8"/></symbol>
+  <symbol id="copies" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V3H3v13h5"/></symbol>
+  <symbol id="importIcon" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+</svg>
 
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-brand"/></svg></span>
-        <h1>Campaña TC</h1>
-      </div>
-      <div class="tabs" role="tablist" aria-label="Secciones de la campaña">
-        <button type="button" class="tab" role="tab" id="macro" aria-selected="true" aria-controls="panel">
-          <svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>Macro</button>
-        <button type="button" class="tab" role="tab" id="credito" aria-selected="false" aria-controls="panel" tabindex="-1">
-          <svg class="icon" aria-hidden="true"><use href="#i-credit"/></svg>Crédito</button>
-        <button type="button" class="tab" role="tab" id="cargo" aria-selected="false" aria-controls="panel" tabindex="-1">
-          <svg class="icon" aria-hidden="true"><use href="#i-receipt"/></svg>Cargo</button>
-      </div>
-      <div class="actions" role="group" aria-label="Acciones de la tabla">
-        <button type="button" id="copy-records" class="btn btn-copy" title="Copiar todas las páginas a Excel sin encabezado" disabled>
-          <svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span id="copy-label">Copiar</span></button>
-        <button type="button" id="open-import" class="btn btn-import" aria-haspopup="dialog">
-          <svg class="icon" aria-hidden="true"><use href="#i-import"/></svg>Importar</button>
-      </div>
+<header>
+  <h1><span class="mark"><svg class="icon" aria-hidden="true"><use href="#card"/></svg></span>Campaña TC</h1>
+  <nav id="tabs" role="tablist" aria-label="Secciones">
+    <button id="macro" role="tab" aria-controls="panel" aria-selected="true"><svg class="icon" aria-hidden="true"><use href="#grid"/></svg> Macro</button>
+    <button id="credito" role="tab" aria-controls="panel" aria-selected="false" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#card"/></svg> Crédito</button>
+    <button id="cargo" role="tab" aria-controls="panel" aria-selected="false" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#receipt"/></svg> Cargo</button>
+  </nav>
+  <div class="actions">
+    <button id="copy" title="Copiar todas las páginas a Excel sin encabezado" disabled><svg class="icon" aria-hidden="true"><use href="#copies"/></svg> <span id="copyLabel">Copiar</span></button>
+    <button id="open" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#importIcon"/></svg> Importar</button>
+  </div>
+</header>
+
+<main>
+  <section id="panel" role="tabpanel" aria-labelledby="macro" tabindex="0">
+    <div id="empty"><svg class="icon" aria-hidden="true"><use href="#grid"/></svg><h2>Aún no hay datos</h2><button id="emptyImport" aria-haspopup="dialog">Importar datos</button></div>
+    <div id="scroll" role="region" aria-label="Datos importados" tabindex="0" hidden>
+      <table aria-label="Registros de la sección activa"><thead id="head"></thead><tbody id="bodyRows"></tbody></table>
+      <p id="onlyHead" hidden>El texto importado contiene solo los encabezados.</p>
     </div>
-  </header>
+    <nav id="pager" class="bar" aria-label="Páginas de la tabla" hidden>
+      <button id="prev" aria-label="Página anterior">‹</button>
+      <select id="page" aria-label="Ir a la página"></select>
+      <button id="next" aria-label="Página siguiente">›</button>
+      <button id="copyPage">Copiar página</button>
+    </nav>
+  </section>
+</main>
+<span class="sr" id="status" role="status"></span>
 
-  <main class="workspace">
-    <section id="panel" class="data-view" role="tabpanel" aria-labelledby="macro" tabindex="0">
-      <div class="empty" id="empty-state">
-        <span class="empty-icon" aria-hidden="true"><svg class="icon"><use href="#i-table"/></svg></span>
-        <h2>Aún no hay datos</h2>
-        <button type="button" id="empty-import" class="btn btn-secondary" aria-haspopup="dialog">
-          <svg class="icon" aria-hidden="true"><use href="#i-import"/></svg>Importar datos</button>
-      </div>
-      <div id="table-scroll" class="table-scroll" role="region" aria-label="Datos importados" tabindex="0" hidden>
-        <table aria-label="Registros de la sección activa"><thead></thead><tbody></tbody></table>
-        <p id="headers-only" class="note" hidden>El texto importado contiene solo los encabezados.</p>
-      </div>
-      <nav id="pager" class="pager" aria-label="Páginas de la tabla" hidden>
-        <button id="prev-page" class="small-btn" type="button" aria-label="Página anterior">‹</button>
-        <select id="page-select" aria-label="Ir a la página"></select>
-        <button id="next-page" class="small-btn" type="button" aria-label="Página siguiente">›</button>
-        <button id="copy-page" class="small-btn" type="button">Copiar página</button>
-      </nav>
-    </section>
-    <span id="announcement" class="visually-hidden" role="status"></span>
-  </main>
-
-  <dialog id="import-dialog" aria-labelledby="dialog-title">
-    <form id="import-form" autocomplete="off" novalidate>
-      <div class="dialog-head">
-        <span class="dialog-icon"><svg class="icon" aria-hidden="true"><use href="#i-import"/></svg></span>
-        <h2 id="dialog-title">Importar en Macro</h2>
-        <button type="button" class="close" id="close-dialog" aria-label="Cerrar ventana">
-          <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
-      </div>
-      <div class="dialog-body">
-        <label for="csv-input">Texto separado por comas</label>
-        <p class="hint" id="csv-hint">Pega la cabecera en la primera línea y los registros debajo. Solo se cuentan los registros. Al recargar la página, las tres tablas vuelven a estar vacías.</p>
-        <textarea id="csv-input" autofocus spellcheck="false" autocapitalize="off" autocomplete="off"
-          aria-describedby="csv-hint replace-note import-error"
-          placeholder="Código,Nombre,Estado&#10;001,Ana,Pendiente&#10;002,Luis,Contactado"></textarea>
-        <section id="distribution" aria-label="Distribución por páginas" hidden>
-          <div class="plan-head">
-            <strong id="import-count" role="status"></strong>
-            <button type="button" id="reset-pages" class="small-btn">Restablecer reparto</button>
-          </div>
-          <p class="hint" id="plan-hint">De 1 a 49 registros por página. Las cantidades que edites quedan fijas y el resto se reparte automáticamente.</p>
-          <div class="page-fields" id="page-fields"></div>
-        </section>
-        <p id="replace-note" class="replace-note" hidden></p>
-        <p id="import-error" class="error" role="alert" hidden></p>
-      </div>
-      <div class="dialog-actions">
-        <button type="button" class="btn btn-secondary" id="cancel-import">Cancelar</button>
-        <button type="submit" class="btn btn-primary" id="submit-import" disabled>
-          <svg class="icon" aria-hidden="true"><use href="#i-import"/></svg>Importar</button>
-      </div>
-    </form>
-  </dialog>
-
-  <dialog id="copy-dialog" aria-labelledby="copy-title">
-    <div class="dialog-head">
-      <span class="dialog-icon"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></span>
-      <h2 id="copy-title">Copiar registros</h2>
+<dialog id="importDialog" aria-labelledby="importTitle">
+  <form id="importForm" autocomplete="off" novalidate>
+    <div class="content">
+      <div class="title"><h2 id="importTitle">Importar en Macro</h2><button type="button" id="close" aria-label="Cerrar">×</button></div>
+      <label for="csv">Texto separado por comas</label>
+      <p class="hint" id="csvHint">Pega la cabecera en la primera línea y los registros debajo. Al recargar la página, las tres tablas vuelven a estar vacías.</p>
+      <textarea id="csv" aria-describedby="csvHint error" placeholder="Código,Nombre&#10;001,Ana" spellcheck="false" autocapitalize="off" autocomplete="off" autofocus></textarea>
+      <section id="plan" aria-label="Distribución por páginas" hidden>
+        <div class="plan-title"><strong id="count" role="status"></strong><button type="button" id="reset">Restablecer reparto</button></div>
+        <p class="hint" id="planHint">De 1 a 49 registros por página. Las cantidades que edites quedan fijas y el resto se reparte automáticamente.</p>
+        <div id="fields"></div>
+      </section>
+      <p class="hint" id="replace" hidden></p>
+      <p class="hint" id="error" role="alert" hidden></p>
     </div>
-    <div class="dialog-body">
-      <label for="copy-output">Registros sin encabezado</label>
-      <p id="copy-hint" class="hint">Copia la selección con Ctrl+C, ⌘C o la opción Copiar de tu dispositivo. En Excel, selecciona la primera celda de destino y pega.</p>
-      <textarea id="copy-output" aria-describedby="copy-hint" readonly autocomplete="off" spellcheck="false" wrap="off"></textarea>
-    </div>
-    <form method="dialog" class="dialog-actions">
-      <button class="btn btn-secondary" type="submit">Cerrar</button>
-    </form>
-  </dialog>
+    <div class="bar"><button type="button" id="cancel">Cancelar</button><button id="submit" type="submit" disabled>Importar</button></div>
+  </form>
+</dialog>
 
-  <script>
-    "use strict";
-    const MAX_ROWS = 49;
-    const APOSTROPHE_COLUMNS = new Set(["nrodocumento", "telefonolaboral", "faxcel", "telefono"]);
-    const PHONE_REGION_COLUMNS = new Set(["telefonocodigostelefonicos", "telefonocodigostelefonicoslaboral"]);
-    const PHONE_REGION_NAMES = new Map([["CUSCO", "CUZCO"], ["CALLAO", "LIMA"]]);
+<dialog id="copyDialog" aria-labelledby="copyTitle">
+  <div class="content">
+    <h2 id="copyTitle">Copiar registros</h2>
+    <label for="output">Registros sin encabezado</label>
+    <p class="hint">Copia la selección con Ctrl+C, ⌘C o la opción Copiar de tu dispositivo. Luego pégala en la primera celda de Excel.</p>
+    <textarea id="output" readonly autocomplete="off" spellcheck="false" wrap="off"></textarea>
+  </div>
+  <form method="dialog" class="bar"><button>Cerrar</button></form>
+</dialog>
 
-    function cleanImportedCell(raw, { stripApostrophe, phoneRegion }) {
-      const value = stripApostrophe ? raw.replace(/^([ \t]*)'/, "$1") : raw;
-      const marker = value.trim();
-      if (marker === "\\N" || marker.toLowerCase() === "null") return "";
-      if (phoneRegion) return PHONE_REGION_NAMES.get(marker.toUpperCase()) ?? value;
-      return value;
+<script>
+"use strict";
+
+const MAX_ROWS = 49;
+const APOSTROPHE_COLUMNS = new Set(["nrodocumento", "telefonolaboral", "faxcel", "telefono"]);
+const REGION_FOR_PHONE = new Map([
+  ["telefono", "telefonocodigostelefonicos"],
+  ["telefonolaboral", "telefonocodigostelefonicoslaboral"]
+]);
+const PHONE_REGION_COLUMNS = new Set(REGION_FOR_PHONE.values());
+const PHONE_REGION_NAMES = new Map([["CUSCO", "CUZCO"], ["CALLAO", "LIMA"]]);
+
+function cleanImportedCell(raw, { stripApostrophe, phoneRegion }) {
+  const value = stripApostrophe ? raw.replace(/^([ \t]*)'/, "$1") : raw;
+  const marker = value.trim();
+  if (marker === "\\N" || marker.toLowerCase() === "null") return "";
+  if (phoneRegion) return PHONE_REGION_NAMES.get(marker.toUpperCase()) ?? value;
+  return value;
+}
+
+function formatPhone(value, region) {
+  const digits = value.replace(/\D/g, "");
+  if (!digits) return "";
+  const length = region.trim().toUpperCase() === "LIMA" ? 7 : 6;
+  return digits.slice(0, length).padEnd(length, "0");
+}
+
+// Lee registros CSV completos, incluidos los saltos de línea dentro de comillas.
+function parseCsv(source) {
+  const text = source.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+  const records = [];
+  let row = [], field = "", state = "plain";
+  let line = 1, quoteLine = 1, width = 0;
+
+  function endRow() {
+    if (row.length || field.trim() || state === "closed") {
+      row.push(field);
+      records.push(row);
+      width = Math.max(width, row.length);
     }
+    row = [];
+    field = "";
+    state = "plain";
+  }
 
-    // Lee registros CSV completos, incluidos los saltos de línea dentro de comillas.
-    function parseCsv(source) {
-      const text = source.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
-      const records = [];
-      let row = [], field = "", state = "plain";
-      let line = 1, quoteLine = 1, width = 0;
-
-      function endRow() {
-        if (row.length || field.trim() || state === "closed") {
-          row.push(field);
-          records.push(row);
-          width = Math.max(width, row.length);
-        }
-        row = [];
-        field = "";
-        state = "plain";
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (state === "quoted") {
+      if (c === '"' && text[i + 1] === '"') {
+        field += '"';
+        i++;
+      } else if (c === '"') {
+        state = "closed";
+      } else {
+        field += c;
+        if (c === "\n") line++;
       }
-
-      for (let i = 0; i < text.length; i++) {
-        const c = text[i];
-        if (state === "quoted") {
-          if (c === '"' && text[i + 1] === '"') {
-            field += '"';
-            i++;
-          } else if (c === '"') {
-            state = "closed";
-          } else {
-            field += c;
-            if (c === "\n") line++;
-          }
-          continue;
-        }
-        if (c === ",") {
-          row.push(field);
-          field = "";
-          state = "plain";
-        } else if (c === "\n") {
-          endRow();
-          line++;
-        } else if (state === "closed") {
-          if (c !== " " && c !== "\t") {
-            throw new Error("Revisa la línea " + line + ". Después de cerrar las comillas debe venir una coma o un salto de línea.");
-          }
-        } else if (c === '"' && !field.trim()) {
-          field = "";
-          state = "quoted";
-          quoteLine = line;
-        } else {
-          field += c;
-        }
-      }
-      if (state === "quoted") throw new Error("Falta cerrar las comillas del campo que empieza en la línea " + quoteLine + ".");
+      continue;
+    }
+    if (c === ",") {
+      row.push(field);
+      field = "";
+      state = "plain";
+    } else if (c === "\n") {
       endRow();
-      if (!records.length) throw new Error("Incluye al menos una fila de encabezados.");
-
-      const first = records.shift();
-      const headers = Array.from({ length: width }, (_, i) => first[i]?.trim() ? first[i] : "Columna " + (i + 1));
-      const keys = headers.map(header => header.normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
-        .toLowerCase().replace(/[\s./_-]+/g, ""));
-      const rules = keys.map(key => ({
-        stripApostrophe: APOSTROPHE_COLUMNS.has(key),
-        phoneRegion: PHONE_REGION_COLUMNS.has(key.replace(/[()]/g, ""))
-      }));
-      for (const record of records) {
-        for (let col = 0; col < record.length; col++) {
-          record[col] = cleanImportedCell(record[col], rules[col]);
-        }
+      line++;
+    } else if (state === "closed") {
+      if (c !== " " && c !== "\t") {
+        throw new Error("Revisa la línea " + line + ". Después de cerrar las comillas debe venir una coma o un salto de línea.");
       }
-      sortBySurnames(keys, records);
-      return { headers, rows: records };
+    } else if (c === '"' && !field.trim()) {
+      field = "";
+      state = "quoted";
+      quoteLine = line;
+    } else {
+      field += c;
     }
+  }
+  if (state === "quoted") throw new Error("Falta cerrar las comillas del campo que empieza en la línea " + quoteLine + ".");
+  endRow();
+  if (!records.length) throw new Error("Incluye al menos una fila de encabezados.");
 
-    function sortBySurnames(keys, rows) {
-      const columns = [
-        keys.findIndex(key => /^(?:ap|ape|apellido)?paterno$/.test(key)),
-        keys.findIndex(key => /^(?:ap|ape|apellido)?materno$/.test(key))
-      ].filter(index => index >= 0);
-      if (!columns.length || rows.length < 2) return;
+  const first = records.shift();
+  const headers = Array.from({ length: width }, (_, i) => first[i]?.trim() ? first[i] : "Columna " + (i + 1));
+  const keys = headers.map(header => header.normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/[\s./_-]+/g, ""));
+  const regionKeys = keys.map(key => key.replace(/[()]/g, ""));
+  const rules = keys.map((key, col) => ({
+    stripApostrophe: APOSTROPHE_COLUMNS.has(key),
+    phoneRegion: PHONE_REGION_COLUMNS.has(regionKeys[col])
+  }));
 
-      const collator = new Intl.Collator("es-PE", { sensitivity: "base" });
-      rows.sort((left, right) => {
-        for (const col of columns) {
-          const a = (left[col] ?? "").trim();
-          const b = (right[col] ?? "").trim();
-          if (a === b) continue;
-          if (!a) return 1;
-          if (!b) return -1;
-          const order = collator.compare(a, b);
-          if (order) return order;
-        }
-        return 0;
-      });
+  const phonePairs = [];
+  for (const [phoneCol, key] of keys.entries()) {
+    const regionKey = REGION_FOR_PHONE.get(key);
+    if (!regionKey) continue;
+    const regionCol = regionKeys.indexOf(regionKey);
+    if (regionCol >= 0) phonePairs.push({ phoneCol, regionCol });
+  }
+
+  for (const record of records) {
+    for (let col = 0; col < record.length; col++) {
+      record[col] = cleanImportedCell(record[col], rules[col]);
     }
-
-    function spreadsheetClipboard(model) {
-      const width = model.headers.length;
-      const textRows = [], htmlRows = [];
-      // El formato de texto conserva códigos como 0007 en la tabla del portapapeles.
-      const cellTag = '<td x:str sdnum="0;0;@" style=\'mso-number-format:"\\@";white-space:pre-wrap\'>';
-      for (const row of model.rows) {
-        const fields = [], cells = [];
-        for (let col = 0; col < width; col++) {
-          const value = row[col] ?? "";
-          const quote = /["\t\r\n]|^\s|\s$/.test(value) || (width === 1 && value === "");
-          fields.push(quote ? '"' + value.replace(/"/g, '""') + '"' : value);
-          let content = value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-            .replace(/\r\n?|\n/g, '<br style="mso-data-placement:same-cell">');
-          if (/^ | $| {2,}|\t/.test(value)) {
-            content = '<pre style="display:inline;margin:0;font:inherit;white-space:pre-wrap">' + content + "</pre>";
-          }
-          cells.push(cellTag + content + "</td>");
-        }
-        textRows.push(fields.join("\t"));
-        htmlRows.push("<tr>" + cells.join("") + "</tr>");
-      }
-      return {
-        text: textRows.join("\r\n"),
-        html: '<table xmlns:x="urn:schemas-microsoft-com:office:excel"><tbody>' + htmlRows.join("") + "</tbody></table>"
-      };
-    }
-
-    function distribute(total, fixed = new Map()) {
-      let remaining = total;
-      let lastFixed = -1;
-      for (const [index, size] of fixed) {
-        if (!Number.isInteger(size) || size < 1 || size > MAX_ROWS) {
-          throw new Error("Página " + (index + 1) + ". Escribe un número entero de 1 a 49.");
-        }
-        remaining -= size;
-        lastFixed = Math.max(lastFixed, index);
-      }
-      // Cada página automática anterior a una página fija necesita al menos una fila.
-      const required = lastFixed + 1 - fixed.size;
-      if (remaining < required) {
-        throw new Error("Estas cantidades superan los registros disponibles. Reduce una cantidad o restablece el reparto.");
-      }
-      let automatic = Math.max(required, Math.ceil(remaining / MAX_ROWS));
-      const count = fixed.size + automatic;
-      const sizes = [];
-      for (let i = 0; i < count; i++) {
-        if (fixed.has(i)) {
-          sizes.push(fixed.get(i));
-        } else {
-          const size = Math.min(MAX_ROWS, remaining - (automatic - 1));
-          sizes.push(size);
-          remaining -= size;
-          automatic--;
-        }
-      }
-      return sizes;
-    }
-
-    function validSizes(sizes, total) {
-      return Array.isArray(sizes) && sizes.every(n => Number.isInteger(n) && n >= 1 && n <= MAX_ROWS)
-        && sizes.reduce((sum, n) => sum + n, 0) === total;
-    }
-
-    function rowsOnPage(model) {
-      const start = model.sizes.slice(0, model.page).reduce((sum, n) => sum + n, 0);
-      return model.rows.slice(start, start + (model.sizes[model.page] ?? 0));
-    }
-
-    const byId = id => document.getElementById(id);
-    const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
-    const dialog = byId("import-dialog");
-    const input = byId("csv-input");
-    const submit = byId("submit-import");
-    const error = byId("import-error");
-    const copyButton = byId("copy-records");
-    const copyLabel = byId("copy-label");
-    const pageCopy = byId("copy-page");
-    const pageSelect = byId("page-select");
-    const pageFields = byId("page-fields");
-    const copyDialog = byId("copy-dialog");
-    const copyOutput = byId("copy-output");
-    const scroller = byId("table-scroll");
-    const head = scroller.querySelector("thead");
-    const body = scroller.querySelector("tbody");
-
-    // Cada carga de la página empieza con un mapa vacío para las tres secciones.
-    const tables = new Map();
-    const fixed = new Map();
-    let draft = null;
-    let draftText = "";
-    let active = tabs[0];
-    let returnFocus = byId("open-import");
-    let feedbackTimer = 0;
-    let copyRequest = 0;
-    let manualClipboard = null;
-    let copyFocus = copyButton;
-
-    function resetCopyLabel() {
-      clearTimeout(feedbackTimer);
-      copyLabel.textContent = "Copiar";
-      pageCopy.textContent = "Copiar página";
-    }
-
-    function renderTable(model) {
-      copyRequest++;
-      head.replaceChildren();
-      body.replaceChildren();
-      pageSelect.replaceChildren();
-      byId("pager").hidden = !model || model.sizes.length < 2;
-      scroller.hidden = !model;
-      byId("empty-state").hidden = Boolean(model);
-      byId("headers-only").hidden = !model || model.rows.length > 0;
-      copyButton.disabled = !model?.rows.length;
-      resetCopyLabel();
-      if (!model) return;
-
-      const headerRow = head.insertRow();
-      for (const label of model.headers) {
-        const th = document.createElement("th");
-        th.scope = "col";
-        th.textContent = label;
-        headerRow.append(th);
-      }
-
-      model.sizes.forEach((size, i) => {
-        const label = "Página " + (i + 1) + " de " + model.sizes.length + " · " + size + (size === 1 ? " registro" : " registros");
-        pageSelect.add(new Option(label, String(i)));
-      });
-      renderPage(model);
-    }
-
-    function rememberScroll(model) {
-      if (!model) return;
-      const left = scroller.scrollLeft;
-      const top = scroller.scrollTop;
-      // Una página corta puede limitar la posición visible en uno de los dos ejes.
-      if (left !== model.visibleLeft) model.scrollLeft = left;
-      if (top !== model.visibleTop) model.scrollTop = top;
-    }
-
-    function renderPage(model) {
-      const fragment = document.createDocumentFragment();
-      for (const record of rowsOnPage(model)) {
-        const tr = document.createElement("tr");
-        for (let col = 0; col < model.headers.length; col++) {
-          tr.insertCell().textContent = record[col] ?? "";
-        }
-        fragment.append(tr);
-      }
-      body.replaceChildren(fragment);
-      scroller.scrollLeft = model.scrollLeft ?? 0;
-      scroller.scrollTop = model.scrollTop ?? 0;
-      model.visibleLeft = scroller.scrollLeft;
-      model.visibleTop = scroller.scrollTop;
-      pageSelect.value = String(model.page);
-      byId("prev-page").disabled = model.page === 0;
-      byId("next-page").disabled = model.page >= model.sizes.length - 1;
-    }
-
-    function goToPage(index) {
-      const model = tables.get(active.id);
-      if (!model || !Number.isInteger(index) || index < 0 || index >= model.sizes.length) return;
-      rememberScroll(model);
-      model.page = index;
-      copyRequest++;
-      resetCopyLabel();
-      renderPage(model);
-      byId("announcement").textContent = pageSelect.selectedOptions[0].text;
-    }
-
-    byId("prev-page").addEventListener("click", () => goToPage(Number(pageSelect.value) - 1));
-    byId("next-page").addEventListener("click", () => goToPage(Number(pageSelect.value) + 1));
-    pageSelect.addEventListener("change", () => goToPage(Number(pageSelect.value)));
-
-    function activate(tab) {
-      rememberScroll(tables.get(active.id));
-      active = tab;
-      for (const item of tabs) {
-        item.setAttribute("aria-selected", String(item === active));
-        item.tabIndex = item === active ? 0 : -1;
-      }
-      byId("panel").setAttribute("aria-labelledby", tab.id);
-      byId("announcement").textContent = "";
-      renderTable(tables.get(tab.id));
-    }
-
-    tabs.forEach((tab, index) => {
-      tab.addEventListener("click", () => { if (active !== tab) activate(tab); });
-      tab.addEventListener("keydown", event => {
-        const destinations = {
-          ArrowLeft: (index + tabs.length - 1) % tabs.length,
-          ArrowRight: (index + 1) % tabs.length,
-          Home: 0, End: tabs.length - 1
-        };
-        if (!Object.hasOwn(destinations, event.key)) return;
-        event.preventDefault();
-        const nextTab = tabs[destinations[event.key]];
-        nextTab.focus();
-        activate(nextTab);
-      });
-    });
-
-    function clearError() {
-      error.hidden = true;
-      error.textContent = "";
-      input.removeAttribute("aria-invalid");
-    }
-
-    function updatePageFields(sizes, editing) {
-      while (pageFields.children.length > sizes.length) pageFields.lastElementChild.remove();
-      sizes.forEach((size, i) => {
-        let label = pageFields.children[i];
-        if (!label) {
-          label = document.createElement("label");
-          const field = document.createElement("input");
-          field.type = "number";
-          field.inputMode = "numeric";
-          field.min = "1";
-          field.max = String(MAX_ROWS);
-          field.step = "1";
-          field.dataset.page = String(i);
-          label.append("Página " + (i + 1), field);
-          pageFields.append(label);
-        }
-        const field = label.lastElementChild;
-        if (field !== editing) field.value = String(size);
-        field.removeAttribute("aria-invalid");
-      });
-    }
-
-    function updatePlan(editing = null) {
-      if (!draft) return;
-      clearError();
-      const total = draft.rows.length;
-      const count = byId("import-count");
-      const summary = total + (total === 1 ? " registro" : " registros");
-      count.textContent = summary;
-      byId("plan-hint").hidden = total === 0;
-      byId("reset-pages").hidden = total === 0;
-      byId("reset-pages").disabled = fixed.size === 0;
-      pageFields.hidden = total === 0;
-      try {
-        const sizes = distribute(total, fixed);
-        draft.sizes = sizes;
-        draft.page = 0;
-        updatePageFields(sizes, editing);
-        count.textContent = summary + " · " + sizes.length + (sizes.length === 1 ? " página" : " páginas");
-        submit.disabled = false;
-      } catch (problem) {
-        draft.sizes = null;
-        submit.disabled = true;
-        error.textContent = problem.message;
-        error.hidden = false;
-        editing?.setAttribute("aria-invalid", "true");
+    // CALLAO ya figura como LIMA, incluso si la localidad viene después del teléfono.
+    for (const { phoneCol, regionCol } of phonePairs) {
+      if (record[phoneCol]) {
+        record[phoneCol] = formatPhone(record[phoneCol], record[regionCol] ?? "");
       }
     }
+  }
+  sortBySurnames(keys, records);
+  return { headers, rows: records };
+}
 
-    function previewImport() {
-      const previousTotal = draft?.rows.length;
-      draftText = input.value;
-      draft = null;
-      submit.disabled = true;
-      byId("distribution").hidden = true;
-      clearError();
-      if (!draftText.trim()) {
-        fixed.clear();
-        return;
-      }
-      try {
-        draft = parseCsv(draftText);
-      } catch (problem) {
-        error.textContent = problem.message;
-        error.hidden = false;
-        input.setAttribute("aria-invalid", "true");
-        return;
-      }
-      if (draft.rows.length !== previousTotal) fixed.clear();
-      byId("distribution").hidden = false;
-      updatePlan();
+function sortBySurnames(keys, rows) {
+  const columns = [
+    keys.findIndex(key => /^(?:ap|ape|apellido)?paterno$/.test(key)),
+    keys.findIndex(key => /^(?:ap|ape|apellido)?materno$/.test(key))
+  ].filter(index => index >= 0);
+  if (!columns.length || rows.length < 2) return;
+
+  const collator = new Intl.Collator("es-PE", { sensitivity: "base" });
+  rows.sort((left, right) => {
+    for (const col of columns) {
+      const a = (left[col] ?? "").trim();
+      const b = (right[col] ?? "").trim();
+      if (a === b) continue;
+      if (!a) return 1;
+      if (!b) return -1;
+      const order = collator.compare(a, b);
+      if (order) return order;
     }
+    return 0;
+  });
+}
 
-    pageFields.addEventListener("input", event => {
-      const field = event.target;
-      if (!draft || !field.matches("input[data-page]")) return;
-      fixed.set(Number(field.dataset.page), field.valueAsNumber);
-      updatePlan(field);
-    });
-    byId("reset-pages").addEventListener("click", () => {
-      fixed.clear();
-      updatePlan();
-    });
-
-    async function copyRecords(onlyPage) {
-      const model = tables.get(active.id);
-      if (!model?.rows.length) return;
-      const request = ++copyRequest;
-      const data = spreadsheetClipboard(onlyPage ? { headers: model.headers, rows: rowsOnPage(model) } : model);
-      const clipboard = navigator.clipboard;
-      let copied = false;
-      if (clipboard?.write && typeof ClipboardItem === "function") {
-        try {
-          await clipboard.write([new ClipboardItem({
-            "text/html": new Blob([data.html], { type: "text/html" }),
-            "text/plain": new Blob([data.text], { type: "text/plain" })
-          })]);
-          copied = true;
-        } catch { /* Algunos navegadores solo admiten texto en el portapapeles. */ }
+function spreadsheetClipboard(model) {
+  const width = model.headers.length;
+  const textRows = [], htmlRows = [];
+  // El formato de texto conserva códigos como 0007 en la tabla del portapapeles.
+  const cellTag = '<td x:str sdnum="0;0;@" style=\'mso-number-format:"\\@";white-space:pre-wrap\'>';
+  for (const row of model.rows) {
+    const fields = [], cells = [];
+    for (let col = 0; col < width; col++) {
+      const value = row[col] ?? "";
+      const quote = /["\t\r\n]|^\s|\s$/.test(value) || (width === 1 && value === "");
+      fields.push(quote ? '"' + value.replace(/"/g, '""') + '"' : value);
+      let content = value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/\r\n?|\n/g, '<br style="mso-data-placement:same-cell">');
+      if (/^ | $| {2,}|\t/.test(value)) {
+        content = '<pre style="display:inline;margin:0;font:inherit;white-space:pre-wrap">' + content + "</pre>";
       }
-      if (request !== copyRequest) return;
-      if (!copied) {
-        if (dialog.open || copyDialog.open) return;
-        copyFocus = onlyPage ? pageCopy : copyButton;
-        manualClipboard = data;
-        copyOutput.value = data.text;
-        copyDialog.showModal();
-        copyOutput.focus();
-        copyOutput.select();
-        try { copied = document.execCommand("copy"); } catch { /* El texto queda seleccionado. */ }
-        if (!copied && clipboard?.writeText) {
-          try { await clipboard.writeText(data.text); copied = true; }
-          catch { /* El texto tabulado queda seleccionado para copiar a mano. */ }
-        }
-        if (!copied || request !== copyRequest || !copyDialog.open) return;
-        copyDialog.close();
-      }
-      resetCopyLabel();
-      const status = onlyPage ? "Página copiada" : "Copiado";
-      (onlyPage ? pageCopy : copyLabel).textContent = status;
-      byId("announcement").textContent = status;
-      feedbackTimer = setTimeout(resetCopyLabel, 2000);
+      cells.push(cellTag + content + "</td>");
     }
+    textRows.push(fields.join("\t"));
+    htmlRows.push("<tr>" + cells.join("") + "</tr>");
+  }
+  return {
+    text: textRows.join("\r\n"),
+    html: '<table xmlns:x="urn:schemas-microsoft-com:office:excel"><tbody>' + htmlRows.join("") + "</tbody></table>"
+  };
+}
 
-    function openImport(event) {
-      returnFocus = event.currentTarget;
-      input.value = "";
-      clearError();
-      submit.disabled = true;
-      const name = active.textContent.trim();
-      byId("dialog-title").textContent = "Importar en " + name;
-      const note = byId("replace-note");
-      note.hidden = !tables.has(active.id);
-      note.textContent = note.hidden ? "" : "Al importar, se reemplazará la tabla actual de " + name + ".";
-      dialog.showModal();
-      input.focus();
+function distribute(total, fixed = new Map()) {
+  let remaining = total;
+  let lastFixed = -1;
+  for (const [index, size] of fixed) {
+    if (!Number.isInteger(size) || size < 1 || size > MAX_ROWS) {
+      throw new Error("Página " + (index + 1) + ". Escribe un número entero de 1 a 49.");
     }
+    remaining -= size;
+    lastFixed = Math.max(lastFixed, index);
+  }
+  // Cada página automática anterior a una página fija necesita al menos una fila.
+  const required = lastFixed + 1 - fixed.size;
+  if (remaining < required) {
+    throw new Error("Estas cantidades superan los registros disponibles. Reduce una cantidad o restablece el reparto.");
+  }
+  let automatic = Math.max(required, Math.ceil(remaining / MAX_ROWS));
+  const count = fixed.size + automatic;
+  const sizes = [];
+  for (let i = 0; i < count; i++) {
+    if (fixed.has(i)) {
+      sizes.push(fixed.get(i));
+    } else {
+      const size = Math.min(MAX_ROWS, remaining - (automatic - 1));
+      sizes.push(size);
+      remaining -= size;
+      automatic--;
+    }
+  }
+  return sizes;
+}
 
-    copyButton.addEventListener("click", () => copyRecords(false));
-    pageCopy.addEventListener("click", () => copyRecords(true));
-    copyOutput.addEventListener("copy", event => {
-      if (!manualClipboard || !event.clipboardData) return;
-      if (copyOutput.selectionStart !== 0 || copyOutput.selectionEnd !== copyOutput.value.length) return;
-      event.clipboardData.setData("text/plain", manualClipboard.text);
-      event.clipboardData.setData("text/html", manualClipboard.html);
-      event.preventDefault();
-    });
-    copyDialog.addEventListener("close", () => {
-      manualClipboard = null;
-      copyOutput.value = "";
-      if (!copyFocus.disabled) copyFocus.focus({ preventScroll: true });
-    });
-    byId("open-import").addEventListener("click", openImport);
-    byId("empty-import").addEventListener("click", openImport);
-    byId("close-dialog").addEventListener("click", () => dialog.close());
-    byId("cancel-import").addEventListener("click", () => dialog.close());
-    dialog.addEventListener("close", () => {
-      input.value = "";
-      draftText = "";
-      draft = null;
-      fixed.clear();
-      pageFields.replaceChildren();
-      byId("distribution").hidden = true;
-      const target = returnFocus.getClientRects().length ? returnFocus : byId("open-import");
-      target.focus({ preventScroll: true });
-    });
-    input.addEventListener("input", previewImport);
-    byId("import-form").addEventListener("submit", event => {
-      event.preventDefault();
-      if (draftText !== input.value) previewImport();
-      const model = draft;
-      if (!model || !validSizes(model.sizes, model.rows.length)) return;
-      tables.set(active.id, model);
-      renderTable(model);
-      dialog.close();
-      byId("announcement").textContent = "Tabla de " + active.textContent.trim() + " importada.";
-    });
+function validSizes(sizes, total) {
+  return Array.isArray(sizes) && sizes.every(n => Number.isInteger(n) && n >= 1 && n <= MAX_ROWS)
+    && sizes.reduce((sum, n) => sum + n, 0) === total;
+}
 
-    activate(tabs[0]);
-  </script>
+function rowsOnPage(model) {
+  const start = model.sizes.slice(0, model.page).reduce((sum, n) => sum + n, 0);
+  return model.rows.slice(start, start + (model.sizes[model.page] ?? 0));
+}
+
+const $ = id => document.getElementById(id);
+const tabs = Array.from($("tabs").querySelectorAll("button"));
+const scroller = $("scroll"), body = $("bodyRows"), selector = $("page");
+const modal = $("importDialog"), input = $("csv"), fields = $("fields");
+const copyDialog = $("copyDialog"), output = $("output");
+const tables = new Map(), fixed = new Map();
+let active = tabs[0], draft = null, draftText = "", opener = $("open");
+let copyRequest = 0, timer = 0, manualCopy = null, copyFocus = $("copy");
+
+function message(id, text) {
+  const node = $(id);
+  node.textContent = text;
+  node.hidden = !text;
+}
+
+function resetCopy() {
+  copyRequest++;
+  clearTimeout(timer);
+  $("copyLabel").textContent = "Copiar";
+  $("copyPage").textContent = "Copiar página";
+}
+
+function rememberScroll(model) {
+  if (!model) return;
+  // Una página corta puede limitar el desplazamiento visible.
+  if (scroller.scrollLeft !== model.visibleLeft) model.left = scroller.scrollLeft;
+  if (scroller.scrollTop !== model.visibleTop) model.top = scroller.scrollTop;
+}
+
+function drawPage(model) {
+  const fragment = document.createDocumentFragment();
+  for (const record of rowsOnPage(model)) {
+    const tr = document.createElement("tr");
+    for (let i = 0; i < model.headers.length; i++) tr.insertCell().textContent = record[i] ?? "";
+    fragment.append(tr);
+  }
+  body.replaceChildren(fragment);
+  scroller.scrollLeft = model.left ?? 0;
+  scroller.scrollTop = model.top ?? 0;
+  model.visibleLeft = scroller.scrollLeft;
+  model.visibleTop = scroller.scrollTop;
+  selector.value = String(model.page);
+  $("prev").disabled = model.page === 0;
+  $("next").disabled = model.page >= model.sizes.length - 1;
+}
+
+function drawTable() {
+  const model = tables.get(active.id);
+  resetCopy();
+  $("head").replaceChildren();
+  body.replaceChildren();
+  selector.replaceChildren();
+  $("empty").hidden = Boolean(model);
+  scroller.hidden = !model;
+  $("copy").disabled = !model?.rows.length;
+  $("onlyHead").hidden = !model || model.rows.length > 0;
+  $("pager").hidden = !model || model.sizes.length < 2;
+  if (!model) return;
+
+  const row = $("head").insertRow();
+  for (const name of model.headers) {
+    const th = document.createElement("th");
+    th.scope = "col";
+    th.textContent = name;
+    row.append(th);
+  }
+  model.sizes.forEach((size, i) => {
+    const label = "Página " + (i + 1) + " de " + model.sizes.length + " · " + size + (size === 1 ? " registro" : " registros");
+    selector.add(new Option(label, String(i)));
+  });
+  drawPage(model);
+}
+
+function goToPage(index) {
+  const model = tables.get(active.id);
+  if (!model || !Number.isInteger(index) || index < 0 || index >= model.sizes.length) return;
+  rememberScroll(model);
+  model.page = index;
+  resetCopy();
+  drawPage(model);
+  $("status").textContent = selector.selectedOptions[0].text;
+}
+$("prev").onclick = () => goToPage(Number(selector.value) - 1);
+$("next").onclick = () => goToPage(Number(selector.value) + 1);
+selector.onchange = () => goToPage(Number(selector.value));
+
+function activate(tab) {
+  rememberScroll(tables.get(active.id));
+  active = tab;
+  for (const item of tabs) {
+    item.setAttribute("aria-selected", String(item === tab));
+    item.tabIndex = item === tab ? 0 : -1;
+  }
+  $("panel").setAttribute("aria-labelledby", tab.id);
+  $("status").textContent = "";
+  drawTable();
+}
+tabs.forEach((tab, i) => {
+  tab.onclick = () => activate(tab);
+  tab.onkeydown = event => {
+    const n = tabs.length;
+    const keys = { ArrowLeft: (i + n - 1) % n, ArrowRight: (i + 1) % n, Home: 0, End: n - 1 };
+    if (!Object.hasOwn(keys, event.key)) return;
+    event.preventDefault();
+    const target = tabs[keys[event.key]];
+    target.focus();
+    activate(target);
+  };
+});
+
+function showFields(sizes, editing) {
+  while (fields.children.length > sizes.length) fields.lastElementChild.remove();
+  sizes.forEach((size, i) => {
+    let label = fields.children[i];
+    if (!label) {
+      label = document.createElement("label");
+      const field = document.createElement("input");
+      Object.assign(field, { type: "number", inputMode: "numeric", min: "1", max: String(MAX_ROWS), step: "1" });
+      field.dataset.page = String(i);
+      label.append("Página " + (i + 1), field);
+      fields.append(label);
+    }
+    const field = label.lastElementChild;
+    if (field !== editing) field.value = String(size);
+    field.removeAttribute("aria-invalid");
+  });
+}
+
+function updatePlan(editing) {
+  if (!draft) return;
+  const total = draft.rows.length;
+  const summary = total + (total === 1 ? " registro" : " registros");
+  $("count").textContent = summary;
+  $("planHint").hidden = $("reset").hidden = fields.hidden = total === 0;
+  $("reset").disabled = fixed.size === 0;
+  message("error", "");
+  try {
+    draft.sizes = distribute(total, fixed);
+    draft.page = 0;
+    showFields(draft.sizes, editing);
+    const pages = draft.sizes.length;
+    $("count").textContent = summary + " · " + pages + (pages === 1 ? " página" : " páginas");
+    $("submit").disabled = false;
+  } catch (error) {
+    draft.sizes = null;
+    $("submit").disabled = true;
+    editing?.setAttribute("aria-invalid", "true");
+    message("error", error.message);
+  }
+}
+
+function preview() {
+  const previousTotal = draft?.rows.length;
+  draftText = input.value;
+  draft = null;
+  $("plan").hidden = true;
+  $("submit").disabled = true;
+  input.removeAttribute("aria-invalid");
+  message("error", "");
+  if (!draftText.trim()) {
+    fixed.clear();
+    return;
+  }
+  try {
+    draft = parseCsv(draftText);
+  } catch (error) {
+    input.setAttribute("aria-invalid", "true");
+    message("error", error.message);
+    return;
+  }
+  if (previousTotal !== draft.rows.length) fixed.clear();
+  $("plan").hidden = false;
+  updatePlan();
+}
+
+input.oninput = preview;
+fields.oninput = event => {
+  const field = event.target;
+  if (!draft || !field.matches("input[data-page]")) return;
+  fixed.set(Number(field.dataset.page), field.valueAsNumber);
+  updatePlan(field);
+};
+$("reset").onclick = () => { fixed.clear(); updatePlan(); };
+
+function openImport(event) {
+  opener = event.currentTarget;
+  const name = active.textContent.trim();
+  input.value = "";
+  preview();
+  $("importTitle").textContent = "Importar en " + name;
+  message("replace", tables.has(active.id) ? "Al importar, se reemplazará la tabla actual de " + name + "." : "");
+  modal.showModal();
+  input.focus();
+}
+$("open").onclick = $("emptyImport").onclick = openImport;
+$("cancel").onclick = $("close").onclick = () => modal.close();
+modal.onclose = () => {
+  input.value = draftText = "";
+  draft = null;
+  fixed.clear();
+  fields.replaceChildren();
+  (opener.getClientRects().length ? opener : $("open")).focus({ preventScroll: true });
+};
+$("importForm").onsubmit = event => {
+  event.preventDefault();
+  if (draftText !== input.value) preview();
+  if (!draft || !validSizes(draft.sizes, draft.rows.length)) return;
+  tables.set(active.id, draft);
+  drawTable();
+  modal.close();
+  $("status").textContent = "Tabla de " + active.textContent.trim() + " importada.";
+};
+
+async function copyRecords(onlyPage) {
+  const model = tables.get(active.id);
+  if (!model?.rows.length) return;
+  const request = ++copyRequest;
+  const rows = onlyPage ? rowsOnPage(model) : model.rows;
+  const data = spreadsheetClipboard({ headers: model.headers, rows });
+  const clipboard = navigator.clipboard;
+  let copied = false;
+  if (clipboard?.write && typeof ClipboardItem === "function") {
+    try {
+      await clipboard.write([new ClipboardItem({
+        "text/html": new Blob([data.html], { type: "text/html" }),
+        "text/plain": new Blob([data.text], { type: "text/plain" })
+      })]);
+      copied = true;
+    } catch { /* Se intenta la copia desde la selección. */ }
+  }
+  if (request !== copyRequest) return;
+  if (!copied) {
+    if (modal.open || copyDialog.open) return;
+    copyFocus = onlyPage ? $("copyPage") : $("copy");
+    manualCopy = data;
+    output.value = data.text;
+    copyDialog.showModal();
+    output.focus();
+    output.select();
+    try { copied = document.execCommand("copy"); } catch { /* La selección queda disponible. */ }
+    if (!copied && clipboard?.writeText) {
+      try { await clipboard.writeText(data.text); copied = true; } catch { /* Copia manual. */ }
+    }
+    if (!copied || request !== copyRequest || !copyDialog.open) return;
+    copyDialog.close();
+  }
+  clearTimeout(timer);
+  const status = onlyPage ? "Página copiada" : "Copiado";
+  $(onlyPage ? "copyPage" : "copyLabel").textContent = status;
+  $("status").textContent = status;
+  timer = setTimeout(() => {
+    $("copyLabel").textContent = "Copiar";
+    $("copyPage").textContent = "Copiar página";
+  }, 2000);
+}
+$("copy").onclick = () => copyRecords(false);
+$("copyPage").onclick = () => copyRecords(true);
+output.oncopy = event => {
+  if (!manualCopy || !event.clipboardData || output.selectionStart !== 0 || output.selectionEnd !== output.value.length) return;
+  event.clipboardData.setData("text/plain", manualCopy.text);
+  event.clipboardData.setData("text/html", manualCopy.html);
+  event.preventDefault();
+};
+copyDialog.onclose = () => {
+  manualCopy = null;
+  output.value = "";
+  if (!copyFocus.disabled) copyFocus.focus({ preventScroll: true });
+};
+
+activate(tabs[0]);
+</script>
 </body>
 </html>
