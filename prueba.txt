@@ -78,7 +78,7 @@
     .workspace { padding: var(--page-gap); background: #f3f7fb; }
     .data-view { overflow: hidden; border: 1px solid var(--line); border-radius: 9px; background: white; }
     .data-view:focus-visible, .table-scroll:focus-visible { outline-offset: -3px; }
-    .table-scroll { flex: 1; min-width: 0; min-height: 0; overflow: auto; }
+    .table-scroll { flex: 1; min-width: 0; min-height: 0; overflow: auto; overflow-anchor: none; }
     table { width: max-content; min-width: 100%; border-spacing: 0; font-size: 14px; }
     th, td {
       min-width: 7rem; max-width: 32rem; text-align: start; vertical-align: top;
@@ -283,14 +283,17 @@
 
   <script>
     "use strict";
-
     const MAX_ROWS = 49;
     const APOSTROPHE_COLUMNS = new Set(["nrodocumento", "telefonolaboral", "faxcel", "telefono"]);
+    const PHONE_REGION_COLUMNS = new Set(["telefonocodigostelefonicos", "telefonocodigostelefonicoslaboral"]);
+    const PHONE_REGION_NAMES = new Map([["CUSCO", "CUZCO"], ["CALLAO", "LIMA"]]);
 
-    function cleanImportedCell(raw, stripApostrophe) {
+    function cleanImportedCell(raw, { stripApostrophe, phoneRegion }) {
       const value = stripApostrophe ? raw.replace(/^([ \t]*)'/, "$1") : raw;
       const marker = value.trim();
-      return marker === "\\N" || marker.toLowerCase() === "null" ? "" : value;
+      if (marker === "\\N" || marker.toLowerCase() === "null") return "";
+      if (phoneRegion) return PHONE_REGION_NAMES.get(marker.toUpperCase()) ?? value;
+      return value;
     }
 
     // Lee registros CSV completos, incluidos los saltos de línea dentro de comillas.
@@ -352,14 +355,15 @@
       const headers = Array.from({ length: width }, (_, i) => first[i]?.trim() ? first[i] : "Columna " + (i + 1));
       const keys = headers.map(header => header.normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
         .toLowerCase().replace(/[\s./_-]+/g, ""));
-      const stripApostrophe = keys.map(key => APOSTROPHE_COLUMNS.has(key));
-
+      const rules = keys.map(key => ({
+        stripApostrophe: APOSTROPHE_COLUMNS.has(key),
+        phoneRegion: PHONE_REGION_COLUMNS.has(key.replace(/[()]/g, ""))
+      }));
       for (const record of records) {
         for (let col = 0; col < record.length; col++) {
-          record[col] = cleanImportedCell(record[col], stripApostrophe[col]);
+          record[col] = cleanImportedCell(record[col], rules[col]);
         }
       }
-
       sortBySurnames(keys, records);
       return { headers, rows: records };
     }
@@ -517,6 +521,15 @@
       renderPage(model);
     }
 
+    function rememberScroll(model) {
+      if (!model) return;
+      const left = scroller.scrollLeft;
+      const top = scroller.scrollTop;
+      // Una página corta puede limitar la posición visible en uno de los dos ejes.
+      if (left !== model.visibleLeft) model.scrollLeft = left;
+      if (top !== model.visibleTop) model.scrollTop = top;
+    }
+
     function renderPage(model) {
       const fragment = document.createDocumentFragment();
       for (const record of rowsOnPage(model)) {
@@ -527,7 +540,10 @@
         fragment.append(tr);
       }
       body.replaceChildren(fragment);
-      scroller.scrollTop = scroller.scrollLeft = 0;
+      scroller.scrollLeft = model.scrollLeft ?? 0;
+      scroller.scrollTop = model.scrollTop ?? 0;
+      model.visibleLeft = scroller.scrollLeft;
+      model.visibleTop = scroller.scrollTop;
       pageSelect.value = String(model.page);
       byId("prev-page").disabled = model.page === 0;
       byId("next-page").disabled = model.page >= model.sizes.length - 1;
@@ -536,6 +552,7 @@
     function goToPage(index) {
       const model = tables.get(active.id);
       if (!model || !Number.isInteger(index) || index < 0 || index >= model.sizes.length) return;
+      rememberScroll(model);
       model.page = index;
       copyRequest++;
       resetCopyLabel();
@@ -548,6 +565,7 @@
     pageSelect.addEventListener("change", () => goToPage(Number(pageSelect.value)));
 
     function activate(tab) {
+      rememberScroll(tables.get(active.id));
       active = tab;
       for (const item of tabs) {
         item.setAttribute("aria-selected", String(item === active));
